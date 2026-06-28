@@ -1,0 +1,7 @@
+seed: 42
+data_root: .
+metadata_csv: data/train_sample_labels.csv
+label_col: label
+valid_size: 0.25
+group_kfold_splits: 3
+
