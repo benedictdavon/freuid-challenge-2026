@@ -27,7 +27,8 @@ The audit writes metadata summaries to `reports/data_audit.md` and
 
 ## License and External Resources
 
-The source code is available under the MIT License. See `LICENSE`.
+The source code is available under the Apache License 2.0. See `LICENSE` and
+`NOTICE`.
 
 Competition data, generated reports, predictions, checkpoints, and external
 source trees are not stored in this repository.
