@@ -1,0 +1,10 @@
+data_root: data
+train_csv: data/train_labels.csv
+test_csv:
+sample_submission: data/sample_submission.csv
+train_image_root: data
+test_image_root: data
+image_sample_limit: 200
+report_path: reports/data_audit.md
+summary_path: outputs/audit/summary.json
+
