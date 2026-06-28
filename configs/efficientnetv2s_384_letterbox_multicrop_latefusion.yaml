@@ -1,0 +1,164 @@
+# multi-crop late fusion field-aware multi-crop EfficientNetV2-S baseline.
+# Tests whether local document regions complement the EfficientNetV2-S 384 baseline full-image baseline.
+experiment:
+  id: efficientnetv2s_384_letterbox_multicrop_latefusion
+  type: FIELD_AWARE_MULTICROP_BASELINE
+  seed: 42
+  description: Shared EfficientNetV2-S multi-crop late-fusion classifier.
+  purpose: Test localized document-field evidence against EfficientNetV2-S 384 baseline EfficientNetV2-S full-image predictions.
+
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+    - type
+    - is_digital
+  input: full_rgb_document_plus_in_memory_crops
+  raw_crop_export: false
+
+split:
+  name: leave_one_type_out
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: exact type-held-out OOD validation; same five-fold structure as the full-image baselines
+  fold_files:
+    "0": outputs/splits/leave_one_type_out_fold0.csv
+    "1": outputs/splits/leave_one_type_out_fold1.csv
+    "2": outputs/splits/leave_one_type_out_fold2.csv
+    "3": outputs/splits/leave_one_type_out_fold3.csv
+    "4": outputs/splits/leave_one_type_out_fold4.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+
+model:
+  family: efficientnetv2
+  arch: efficientnet_v2_s
+  name: efficientnet_v2_s
+  library: timm
+  requested_family: efficientnetv2
+  requested_arch: efficientnet_v2_s
+  requested_resolution: 384
+  resolution: 384
+  image_size: 384
+  pretrained: true
+  allow_pretrained_download: true
+  allow_fallback: true
+  fallback_library: torchvision
+  fallback_name: efficientnet_v2_s
+  multi_view: true
+  num_classes: 1
+  aggregation:
+    type: fixed_late_fusion
+    full_weight: 0.50
+    mean_crop_weight: 0.25
+    max_crop_weight: 0.25
+
+preprocessing:
+  mode: letterbox_pad
+  preserve_aspect_ratio: true
+  pad_value: model_mean
+  target_size: 384
+
+views:
+  fixed:
+    - full
+    - top_band
+    - middle_band
+    - bottom_band
+    - upper_left
+    - upper_right
+  dynamic:
+    - text_density_patch
+    - edge_density_patch
+  max_views: 8
+
+training:
+  enabled: true
+  epochs: 5
+  early_stopping_patience: 2
+  batch_size: 2
+  fallback_if_oom:
+    batch_size: 1
+    grad_accum_steps: 8
+  grad_accum_steps: 4
+  accumulation_steps: 4
+  num_workers: 4
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 0.0002
+  min_lr: 0.000001
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 1
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+      - best
+      - final
+    include:
+      - by_type
+      - by_country
+      - by_subtype
+      - by_is_digital
+      - worst_type
+      - threshold_table
+  public_inference_after_training: false
+
+augmentations:
+  safe_only: true
+  interpolation: bilinear
+  resize_behavior: letterbox
+  pad_value: model_mean
+  train:
+    resize: 384
+    resize_behavior: letterbox
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 384
+    resize_behavior: letterbox
+
+validation:
+  protocol: type_held_out_group_kfold
+  folds: 5
+  primary_metrics:
+    - freuid_error_score
+    - audet
+    - apcer_at_1pct_bpcer
+    - validation_loss
+  secondary_metrics:
+    - auc_secondary
+  threshold_bpcer_targets:
+    - 0.001
+    - 0.005
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.10
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+
+outputs:
+  run_dir: outputs/runs/efficientnetv2s_384_letterbox_multicrop_latefusion
+  checkpoints_dir: outputs/checkpoints/efficientnetv2s_384_letterbox_multicrop_latefusion
+  oof_predictions: outputs/oof/efficientnetv2s_384_letterbox_multicrop_latefusion_fold{fold}_oof.csv
+  combined_oof_predictions: outputs/oof/efficientnetv2s_384_letterbox_multicrop_latefusion_oof.csv
+  predictions_dir: outputs/predictions/efficientnetv2s_384_letterbox_multicrop_latefusion
+  public_predictions: outputs/predictions/efficientnetv2s_384_letterbox_multicrop_latefusion/public_test_predictions.csv
+  submission_path: outputs/submissions/efficientnetv2s_384_letterbox_multicrop_latefusion_public_stub.csv
+  log_dir: outputs/logs/efficientnetv2s_384_letterbox_multicrop_latefusion
+  console_log: outputs/logs/efficientnetv2s_384_letterbox_multicrop_latefusion/efficientnetv2s_384_letterbox_multicrop_latefusion_fold{fold}_console_log.txt
+  report_dir: reports/efficientnetv2s_384_letterbox_multicrop_latefusion
+  validation_report: reports/efficientnetv2s_384_letterbox_multicrop_latefusion/efficientnetv2s_384_letterbox_multicrop_latefusion_validation.md

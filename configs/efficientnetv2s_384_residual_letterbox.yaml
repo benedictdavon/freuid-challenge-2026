@@ -1,0 +1,166 @@
+# residual letterbox residual/JPEG/noise forensic branch pilot.
+# Residual tensors are computed on the fly and are never saved as images.
+experiment:
+  id: efficientnetv2s_384_residual_letterbox
+  type: FORENSIC_RESIDUAL_BASELINE
+  seed: 42
+  description: Residual/JPEG/noise-only EfficientNetV2-S baseline.
+  purpose: Test whether low-level forensic residual traces provide OOD fraud evidence beyond RGB full-image models.
+
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+    - type
+    - is_digital
+  input: in_memory_residual_3ch
+  raw_image_export: false
+  raw_residual_export: false
+
+split:
+  name: leave_one_type_out
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: exact type-held-out OOD validation; same fold files as the full-image baselines
+  fold_files:
+    "0": outputs/splits/leave_one_type_out_fold0.csv
+    "1": outputs/splits/leave_one_type_out_fold1.csv
+    "2": outputs/splits/leave_one_type_out_fold2.csv
+    "3": outputs/splits/leave_one_type_out_fold3.csv
+    "4": outputs/splits/leave_one_type_out_fold4.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+
+model:
+  family: efficientnetv2
+  arch: efficientnet_v2_s
+  name: efficientnet_v2_s
+  library: timm
+  requested_family: efficientnetv2
+  requested_arch: efficientnet_v2_s
+  requested_resolution: 384
+  resolution: 384
+  image_size: 384
+  pretrained: true
+  allow_pretrained_download: true
+  allow_fallback: true
+  fallback_library: torchvision
+  fallback_name: efficientnet_v2_s
+  input_type: residual_3ch
+  residual_channels:
+    - laplacian_abs
+    - highpass_abs
+    - jpeg_q75_absdiff
+  num_classes: 1
+  head:
+    type: binary
+    dropout: 0.2
+
+preprocessing:
+  mode: letterbox_pad
+  preserve_aspect_ratio: true
+  pad_value: model_mean
+  target_size: 384
+
+residual:
+  compute_on_the_fly: true
+  save_residual_images: false
+  grayscale_source: letterboxed_rgb
+  jpeg_quality: 75
+  normalization: per_image_p99_clip_0_1_then_mean_std_0p5
+
+training:
+  enabled: true
+  epochs: 5
+  max_epochs: 5
+  early_stopping_patience: 2
+  batch_size: 8
+  fallback_if_oom:
+    batch_size: 4
+    grad_accum_steps: 2
+  second_fallback_if_oom:
+    batch_size: 2
+    grad_accum_steps: 4
+  grad_accum_steps: 1
+  accumulation_steps: 1
+  num_workers: 4
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 0.0002
+  lr: 0.0002
+  min_lr: 0.000001
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 1
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+      - best
+      - final
+    include:
+      - by_type
+      - by_country
+      - by_subtype
+      - by_is_digital
+      - worst_type
+      - threshold_table
+  public_inference_after_training: false
+
+augmentations:
+  safe_only: true
+  interpolation: bilinear
+  resize_behavior: letterbox
+  pad_value: model_mean
+  train:
+    resize: 384
+    resize_behavior: letterbox
+    horizontal_flip: false
+    color_jitter: none
+  valid:
+    resize: 384
+    resize_behavior: letterbox
+
+validation:
+  protocol: type_held_out_group_kfold
+  folds: 5
+  primary_metrics:
+    - freuid_error_score
+    - audet
+    - apcer_at_1pct_bpcer
+    - validation_loss
+  secondary_metrics:
+    - auc_secondary
+  threshold_bpcer_targets:
+    - 0.001
+    - 0.005
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.10
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+
+outputs:
+  run_dir: outputs/runs/efficientnetv2s_384_residual_letterbox
+  checkpoints_dir: outputs/checkpoints/efficientnetv2s_384_residual_letterbox
+  oof_predictions: outputs/oof/efficientnetv2s_384_residual_letterbox_fold{fold}_oof.csv
+  combined_oof_predictions: outputs/oof/efficientnetv2s_384_residual_letterbox_oof.csv
+  predictions_dir: outputs/predictions/efficientnetv2s_384_residual_letterbox
+  public_predictions: outputs/predictions/efficientnetv2s_384_residual_letterbox/public_test_predictions.csv
+  submission_path: outputs/submissions/efficientnetv2s_384_residual_letterbox_public_stub.csv
+  log_dir: outputs/logs/efficientnetv2s_384_residual_letterbox
+  console_log: outputs/logs/efficientnetv2s_384_residual_letterbox/efficientnetv2s_384_residual_letterbox_fold{fold}_console_log.txt
+  report_dir: reports/efficientnetv2s_384_residual_letterbox
+  validation_report: reports/efficientnetv2s_384_residual_letterbox/efficientnetv2s_384_residual_letterbox_validation.md

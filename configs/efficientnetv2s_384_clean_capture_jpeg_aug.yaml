@@ -1,0 +1,208 @@
+# clean capture/JPEG clean EfficientNetV2-S 384 capture/JPEG augmentation fold-0 rerun.
+# Clean ablation target: EfficientNetV2-S 384 baseline exact recipe + mild ColorJitter + additional
+# train-only conservative capture/JPEG augmentation. Configured for fold 0 by default.
+experiment:
+  id: efficientnetv2s_384_clean_capture_jpeg_aug
+  type: CAPTURE_AUGMENTATION_ABLATION_CLEAN_RERUN
+  seed: 42
+  description: Clean fold-0 rerun of EfficientNetV2-S 384 baseline EfficientNetV2-S 384 with mild ColorJitter plus capture/JPEG train-time augmentation.
+  purpose: Isolate conservative capture/JPEG augmentation while preserving the EfficientNetV2-S 384 baseline model, preprocessing, and training schedule.
+
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+    - type
+    - is_digital
+  input: full_rgb_document
+  external_data: false
+  external_labels: false
+  raw_image_export: false
+  raw_augmented_image_export: false
+
+split:
+  name: leave_one_type_out
+  fold: 0
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: exact type-held-out OOD validation; clean rerun is fold 0 only unless explicitly overridden
+  fold_files:
+    "0": outputs/splits/leave_one_type_out_fold0.csv
+    "1": outputs/splits/leave_one_type_out_fold1.csv
+    "2": outputs/splits/leave_one_type_out_fold2.csv
+    "3": outputs/splits/leave_one_type_out_fold3.csv
+    "4": outputs/splits/leave_one_type_out_fold4.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+
+model:
+  family: efficientnetv2
+  arch: efficientnet_v2_s
+  name: efficientnet_v2_s
+  library: timm
+  requested_family: efficientnetv2
+  requested_arch: efficientnet_v2_s
+  requested_resolution: 384
+  resolution: 384
+  image_size: 384
+  pretrained: true
+  allow_pretrained_download: true
+  allow_fallback: true
+  fallback_library: torchvision
+  fallback_name: efficientnet_v2_s
+  num_classes: 1
+  preprocessing: direct_square_resize_no_padding
+
+preprocessing:
+  mode: direct_square_resize_no_padding
+  preserve_aspect_ratio: false
+  target_size: 384
+  match_anchor_experiment: efficientnetv2s_384_full_image
+  train_order: load_rgb_then_direct_square_resize_then_capture_jpeg_augment_then_mild_colorjitter_then_normalize
+  valid_order: load_rgb_then_direct_square_resize_then_normalize
+  note: No letterbox or padding is used; existing transform pipeline applies resize before train-only augmentation.
+
+training:
+  enabled: true
+  epochs: 6
+  max_epochs: 6
+  early_stopping_patience: 2
+  batch_size: 16
+  grad_accum_steps: 1
+  accumulation_steps: 1
+  fallback_if_oom:
+    batch_size: 8
+    grad_accum_steps: 2
+  second_fallback_if_oom:
+    batch_size: 4
+    grad_accum_steps: 4
+  num_workers: 4
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 0.0002
+  lr: 0.0002
+  min_lr: 0.000001
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 1
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+      - best
+      - final
+    include:
+      - by_type
+      - by_country
+      - by_subtype
+      - by_is_digital
+      - worst_type
+      - threshold_table
+  public_inference_after_training: false
+
+augmentations:
+  enabled: true
+  policy: conservative_capture_jpeg
+  train_only: true
+  safe_only: true
+  interpolation: bilinear
+  resize_behavior: direct_square_resize_no_padding
+  active_order_after_resize:
+    - perspective
+    - rotation
+    - brightness_contrast
+    - color_temperature_or_white_balance
+    - gaussian_blur
+    - sensor_noise
+    - jpeg_compression
+    - mild_colorjitter
+  train:
+    resize: 384
+    resize_behavior: direct_square_resize_no_padding
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 384
+    resize_behavior: direct_square_resize_no_padding
+    horizontal_flip: false
+    color_jitter: none
+  jpeg_compression:
+    enabled: true
+    probability: 0.50
+    quality_min: 60
+    quality_max: 100
+  gaussian_blur:
+    enabled: true
+    probability: 0.15
+    sigma_min: 0.10
+    sigma_max: 1.00
+  motion_blur:
+    enabled: false
+  brightness_contrast:
+    enabled: true
+    probability: 0.30
+    brightness_limit: 0.12
+    contrast_limit: 0.12
+  color_temperature_or_white_balance:
+    enabled: true
+    probability: 0.15
+    strength: mild
+  perspective:
+    enabled: true
+    probability: 0.15
+    scale_min: 0.02
+    scale_max: 0.05
+  rotation:
+    enabled: true
+    probability: 0.20
+    degrees: 3
+  sensor_noise:
+    enabled: true
+    probability: 0.15
+    strength: mild
+  shadow_vignette:
+    enabled: false
+
+validation:
+  protocol: type_held_out_group_kfold
+  folds: 5
+  primary_metrics:
+    - freuid_error_score
+    - audet
+    - apcer_at_1pct_bpcer
+    - validation_loss
+  secondary_metrics:
+    - auc_secondary
+  threshold_bpcer_targets:
+    - 0.001
+    - 0.005
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.10
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+
+outputs:
+  run_dir: outputs/runs/efficientnetv2s_384_clean_capture_jpeg_aug
+  checkpoints_dir: outputs/checkpoints/efficientnetv2s_384_clean_capture_jpeg_aug
+  oof_predictions: outputs/oof/efficientnetv2s_384_clean_capture_jpeg_aug_fold{fold}_oof.csv
+  combined_oof_predictions: outputs/oof/efficientnetv2s_384_clean_capture_jpeg_aug_oof.csv
+  predictions_dir: outputs/predictions/efficientnetv2s_384_clean_capture_jpeg_aug
+  public_predictions: outputs/predictions/efficientnetv2s_384_clean_capture_jpeg_aug/public_test_predictions.csv
+  submission_path: outputs/submissions/efficientnetv2s_384_clean_capture_jpeg_aug_public_stub.csv
+  log_dir: outputs/logs/efficientnetv2s_384_clean_capture_jpeg_aug
+  console_log: outputs/logs/efficientnetv2s_384_clean_capture_jpeg_aug/efficientnetv2s_384_clean_capture_jpeg_aug_fold{fold}_console_log.txt
+  report_dir: reports/efficientnetv2s_384_clean_capture_jpeg_aug
+  validation_report: reports/efficientnetv2s_384_clean_capture_jpeg_aug/efficientnetv2s_384_clean_capture_jpeg_aug_validation.md

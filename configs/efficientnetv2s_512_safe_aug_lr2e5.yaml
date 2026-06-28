@@ -1,0 +1,175 @@
+experiment:
+  id: efficientnetv2s_512_safe_aug_lr2e5
+  type: HYPERPARAMETER_PROBE
+  seed: 42
+  description: efficientnetv2s_512_safe_aug_lr2e5 fold-0 max-3-epoch hyperparameter
+    probe.
+  purpose: Bounded fold-0 hyperparameter probe.
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+  - type
+  - is_digital
+  input: full_rgb_document
+  external_data: false
+  external_labels: false
+  raw_image_export: false
+  raw_augmented_image_export: false
+split:
+  name: leave_one_type_out
+  fold: 0
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: 'fold 0 only unless explicitly overridden.'
+  fold_files:
+    '0': outputs/splits/leave_one_type_out_fold0.csv
+    '1': outputs/splits/leave_one_type_out_fold1.csv
+    '2': outputs/splits/leave_one_type_out_fold2.csv
+    '3': outputs/splits/leave_one_type_out_fold3.csv
+    '4': outputs/splits/leave_one_type_out_fold4.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+model:
+  family: efficientnetv2
+  arch: efficientnet_v2_s
+  name: efficientnet_v2_s
+  library: timm
+  requested_family: efficientnetv2
+  requested_arch: efficientnet_v2_s
+  requested_resolution: 512
+  resolution: 512
+  image_size: 512
+  pretrained: true
+  allow_pretrained_download: true
+  allow_fallback: true
+  fallback_library: torchvision
+  fallback_name: efficientnet_v2_s
+  num_classes: 1
+  preprocessing: direct_square_resize_no_padding
+preprocessing:
+  mode: direct_square_resize_no_padding
+  preserve_aspect_ratio: false
+  target_size: 512
+  match_anchor_experiment: efficientnetv2s_384_safe_aug_lr1e4
+  train_order: load_rgb_then_direct_square_resize_then_mild_colorjitter_then_normalize
+  valid_order: load_rgb_then_direct_square_resize_then_normalize
+  note: No letterbox or padding is used; no capture/JPEG augmentation is active.
+training:
+  enabled: true
+  epochs: 3
+  max_epochs: 3
+  early_stopping_patience: 2
+  batch_size: 8
+  grad_accum_steps: 2
+  accumulation_steps: 2
+  fallback_if_oom:
+    batch_size: 4
+    grad_accum_steps: 4
+  second_fallback_if_oom:
+    batch_size: 2
+    grad_accum_steps: 8
+  num_workers: 4
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 2.0e-05
+  lr: 2.0e-05
+  min_lr: 1.0e-06
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 1
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+    - best
+    - final
+    include:
+    - by_type
+    - by_country
+    - by_subtype
+    - by_is_digital
+    - worst_type
+    - threshold_table
+  public_inference_after_training: false
+augmentations:
+  enabled: false
+  policy: mild_colorjitter_only
+  train_only: true
+  safe_only: true
+  interpolation: bilinear
+  resize_behavior: direct_square_resize_no_padding
+  active_order_after_resize:
+  - mild_colorjitter
+  train:
+    resize: 512
+    resize_behavior: direct_square_resize_no_padding
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 512
+    resize_behavior: direct_square_resize_no_padding
+    horizontal_flip: false
+    color_jitter: none
+  capture_jpeg:
+    enabled: false
+  jpeg_compression:
+    enabled: false
+  gaussian_blur:
+    enabled: false
+  motion_blur:
+    enabled: false
+  brightness_contrast:
+    enabled: false
+  color_temperature_or_white_balance:
+    enabled: false
+  perspective:
+    enabled: false
+  rotation:
+    enabled: false
+  sensor_noise:
+    enabled: false
+  shadow_vignette:
+    enabled: false
+validation:
+  protocol: type_held_out_group_kfold
+  folds: 5
+  primary_metrics:
+  - freuid_error_score
+  - audet
+  - apcer_at_1pct_bpcer
+  - validation_loss
+  secondary_metrics:
+  - auc_secondary
+  threshold_bpcer_targets:
+  - 0.001
+  - 0.005
+  - 0.01
+  - 0.02
+  - 0.05
+  - 0.1
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+outputs:
+  run_dir: outputs/runs/efficientnetv2s_512_safe_aug_lr2e5
+  checkpoints_dir: outputs/checkpoints/efficientnetv2s_512_safe_aug_lr2e5
+  oof_predictions: outputs/oof/efficientnetv2s_512_safe_aug_lr2e5_fold{fold}_oof.csv
+  combined_oof_predictions: outputs/oof/efficientnetv2s_512_safe_aug_lr2e5_oof.csv
+  predictions_dir: outputs/predictions/efficientnetv2s_512_safe_aug_lr2e5
+  public_predictions: outputs/predictions/efficientnetv2s_512_safe_aug_lr2e5/public_test_predictions.csv
+  submission_path: outputs/submissions/efficientnetv2s_512_safe_aug_lr2e5_public_stub.csv
+  log_dir: outputs/logs/efficientnetv2s_512_safe_aug_lr2e5
+  console_log: outputs/logs/efficientnetv2s_512_safe_aug_lr2e5/efficientnetv2s_512_safe_aug_lr2e5_fold{fold}_console_log.txt
+  report_dir: reports/efficientnetv2s_512_safe_aug_lr2e5
+  validation_report: reports/efficientnetv2s_512_safe_aug_lr2e5/efficientnetv2s_512_safe_aug_lr2e5_validation.md
