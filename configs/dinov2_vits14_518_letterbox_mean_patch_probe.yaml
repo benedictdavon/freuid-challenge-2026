@@ -1,0 +1,135 @@
+# DINOv2 pooling DINOv2 ViT-S/14 frozen letterbox pooling probe.
+# Small probe only: folds 0 and 1, mean patch pooling.
+experiment:
+  id: dinov2_vits14_518_letterbox_mean_patch_probe
+  type: FOUNDATION_FEATURE_BASELINE
+  seed: 42
+  description: Frozen DINOv2 ViT-S/14 letterbox feature baseline with mean patch pooling and MLP head.
+  purpose: Probe whether mean-patch DINOv2 features fix the CLS-only signal on the first two OOD folds.
+
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+    - type
+    - is_digital
+  input: full_rgb_document
+  raw_crop_export: false
+
+split:
+  name: leave_one_type_out
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: pooling probe, folds 0 and 1 only
+  fold_files:
+    "0": outputs/splits/leave_one_type_out_fold0.csv
+    "1": outputs/splits/leave_one_type_out_fold1.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+
+model:
+  family: dinov2
+  library: timm
+  name: vit_small_patch14_dinov2
+  arch: vit_small_patch14_dinov2
+  requested_family: dinov2
+  requested_arch: dinov2_vits14
+  resolution: 518
+  image_size: 518
+  pretrained: true
+  allow_pretrained_download: true
+  allow_fallback: false
+  frozen_backbone: true
+  train_backbone: false
+  pooling: mean_patch
+  head:
+    type: mlp
+    hidden_dim: 512
+    dropout: 0.20
+
+training:
+  enabled: true
+  epochs: 5
+  early_stopping_patience: 2
+  batch_size: 16
+  num_workers: 4
+  grad_accum_steps: 1
+  accumulation_steps: 1
+  amp: true
+  ema: false
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 0.001
+  min_lr: 0.000001
+  weight_decay: 0.01
+  scheduler: cosine
+  train_head: true
+  train_backbone: false
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+      - best
+      - final
+    include:
+      - by_type
+      - by_country
+      - by_subtype
+      - by_is_digital
+      - worst_type
+      - threshold_table
+  public_inference_after_training: false
+
+augmentations:
+  safe_only: true
+  interpolation: bicubic
+  resize_behavior: letterbox
+  train:
+    resize: 518
+    resize_behavior: letterbox
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 518
+    resize_behavior: letterbox
+
+validation:
+  protocol: type_held_out_group_kfold
+  folds: 2
+  primary_metrics:
+    - freuid_error_score
+    - audet
+    - apcer_at_1pct_bpcer
+    - validation_loss
+  secondary_metrics:
+    - auc_secondary
+  threshold_bpcer_targets:
+    - 0.001
+    - 0.005
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.10
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+
+outputs:
+  run_dir: outputs/runs/dinov2_vits14_518_letterbox_mean_patch_probe
+  checkpoints_dir: outputs/checkpoints/dinov2_vits14_518_letterbox_mean_patch_probe
+  oof_predictions: outputs/oof/dinov2_vits14_518_letterbox_mean_patch_probe_fold{fold}_oof.csv
+  combined_oof_predictions: outputs/oof/dinov2_vits14_518_letterbox_mean_patch_probe_oof.csv
+  predictions_dir: outputs/predictions/dinov2_vits14_518_letterbox_mean_patch_probe
+  public_predictions: outputs/predictions/dinov2_vits14_518_letterbox_mean_patch_probe/public_test_predictions.csv
+  submission_path: outputs/submissions/dinov2_vits14_518_letterbox_mean_patch_probe_public_stub.csv
+  log_dir: outputs/logs/dinov2_vits14_518_letterbox_mean_patch_probe
+  console_log: outputs/logs/dinov2_vits14_518_letterbox_mean_patch_probe/dinov2_vits14_518_letterbox_mean_patch_probe_fold{fold}_console_log.txt
+  report_dir: reports/dinov2_vits14_518_letterbox_mean_patch_probe
+  validation_report: reports/dinov2_vits14_518_letterbox_mean_patch_probe/dinov2_vits14_518_letterbox_mean_patch_probe_validation.md
