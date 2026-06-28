@@ -1,0 +1,57 @@
+# Pipeline verification only, not weak-model tuning.
+experiment:
+  id: sanity_convnext_tiny_384
+  type: SANITY_BASELINE
+  seed: 42
+  purpose: verify train/validation/inference/submission plumbing once splits and metrics are ready
+
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  image_path_col: image_path
+  label_col: label
+
+split:
+  name: random_stratified_smoke
+  assignment_file: outputs/splits/random_stratified_smoke_fold0.csv
+  note: random split is for smoke testing only; move to type-aware validation immediately after plumbing verification
+
+model:
+  library: timm
+  name: convnext_tiny
+  pretrained: true
+  image_size: 384
+  num_classes: 1
+
+training:
+  enabled: false
+  epochs: 1
+  batch_size: 16
+  accumulation_steps: 2
+  amp: true
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 0.0002
+  weight_decay: 0.0001
+  scheduler: cosine
+  ema: false
+
+augmentations:
+  safe_only: true
+  train:
+    resize: 384
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 384
+
+outputs:
+  checkpoints_dir: outputs/checkpoints/sanity_convnext_tiny_384
+  oof_predictions: outputs/oof/sanity_convnext_tiny_384_oof.csv
+  predictions_dir: outputs/predictions/sanity_convnext_tiny_384
+  submission_path: outputs/submissions/sanity_convnext_tiny_384_public_stub.csv
+  log_dir: outputs/logs/sanity_convnext_tiny_384
+  report_dir: reports/sanity_convnext_tiny_384
+  validation_report: reports/sanity_convnext_tiny_384/sanity_convnext_tiny_384_validation.md

@@ -1,0 +1,121 @@
+# ConvNeXt-Tiny 384 baseline first real OOD full-image baseline.
+# Reference configuration for the full-image baseline.
+experiment:
+  id: convnext_tiny_384_full_image
+  type: STRONG_BASELINE_OOD_VALIDATION
+  seed: 42
+  purpose: first real ConvNeXt-Tiny full-image baseline with type-aware OOD validation
+
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+    - type
+    - is_digital
+
+split:
+  name: leave_one_type_out
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: exact type-held-out OOD validation; random split is report-only smoke reference
+  fold_files:
+    "0": outputs/splits/leave_one_type_out_fold0.csv
+    "1": outputs/splits/leave_one_type_out_fold1.csv
+    "2": outputs/splits/leave_one_type_out_fold2.csv
+    "3": outputs/splits/leave_one_type_out_fold3.csv
+    "4": outputs/splits/leave_one_type_out_fold4.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+
+model:
+  library: timm
+  name: convnext_tiny
+  pretrained: true
+  allow_pretrained_download: true
+  allow_fallback: true
+  fallback_library: torchvision
+  fallback_name: convnext_tiny
+  image_size: 384
+  num_classes: 1
+
+training:
+  enabled: true
+  epochs: 6
+  early_stopping_patience: 2
+  batch_size: 16
+  fallback_if_oom:
+    batch_size: 8
+    grad_accum_steps: 2
+  grad_accum_steps: 1
+  accumulation_steps: 1
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 0.0002
+  min_lr: 0.000001
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 1
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+      - best
+      - final
+    include:
+      - by_type
+      - by_country
+      - by_subtype
+      - by_is_digital
+      - worst_type
+      - threshold_table
+  public_inference_after_training: false
+
+augmentations:
+  safe_only: true
+  train:
+    resize: 384
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 384
+
+validation:
+  primary_metrics:
+    - freuid_error_score
+    - audet
+    - apcer_at_1pct_bpcer
+    - validation_loss
+  secondary_metrics:
+    - auc_secondary
+  threshold_bpcer_targets:
+    - 0.001
+    - 0.005
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.10
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+
+outputs:
+  run_dir: outputs/runs/convnext_tiny_384_full_image
+  checkpoints_dir: outputs/checkpoints/convnext_tiny_384_full_image
+  oof_predictions: outputs/oof/convnext_tiny_384_full_image_fold{fold}_oof.csv
+  predictions_dir: outputs/predictions/convnext_tiny_384_full_image
+  public_predictions: outputs/predictions/convnext_tiny_384_full_image/public_test_predictions.csv
+  submission_path: outputs/submissions/convnext_tiny_384_full_image_public_stub.csv
+  log_dir: outputs/logs/convnext_tiny_384_full_image
+  console_log: outputs/logs/convnext_tiny_384_full_image/convnext_tiny_384_full_image_console_log.txt
+  report_dir: reports/convnext_tiny_384_full_image
+  validation_report: reports/convnext_tiny_384_full_image/convnext_tiny_384_full_image_validation.md
