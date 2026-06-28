@@ -39,7 +39,7 @@ def resolve_ids(sample_submission: Path, public_test_dir: Path) -> pd.DataFrame:
             rows.append(
                 {
                     "id": image_id,
-                    "status": "unreleased_private_placeholder",
+                    "status": "unavailable_test_placeholder",
                     "image_path": "",
                     "resolved_path": "",
                 }
@@ -48,7 +48,7 @@ def resolve_ids(sample_submission: Path, public_test_dir: Path) -> pd.DataFrame:
             rows.append(
                 {
                     "id": image_id,
-                    "status": "available_public_test",
+                    "status": "available_local_test",
                     "image_path": f"{public_test_dir.name}/{image_path.name}",
                     "resolved_path": str(image_path),
                 }
@@ -62,20 +62,20 @@ def write_summary(resolution: pd.DataFrame, output_path: Path, sample_submission
         "# Test ID Resolution Summary",
         "",
         f"Sample submission: `{sample_submission}`",
-        f"Public-test image directory: `{public_test_dir}`",
+        f"Local test image directory: `{public_test_dir}`",
         "",
         f"- total_ids: {len(resolution)}",
-        f"- available_public_test_ids: {int(counts.get('available_public_test', 0))}",
-        f"- unreleased_private_placeholder_ids: {int(counts.get('unreleased_private_placeholder', 0))}",
+        f"- available_local_test_ids: {int(counts.get('available_local_test', 0))}",
+        f"- unavailable_test_placeholder_ids: {int(counts.get('unavailable_test_placeholder', 0))}",
         "",
-        "Missing private-placeholder images are expected for current public-LB work and are not treated as public inference errors.",
-        "Final/private submissions require real predictions after private images are released.",
+        "Missing local image files are not treated as inference errors.",
+        "Placeholder-format submissions require organizer confirmation before use.",
     ]
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Resolve sample-submission ids to local public-test images.")
+    parser = argparse.ArgumentParser(description="Resolve sample-submission ids to local test images.")
     parser.add_argument("--config", default="configs/data_audit.yaml")
     parser.add_argument("--sample-submission", default=None)
     parser.add_argument("--public-test-dir", default=None)
@@ -99,10 +99,9 @@ def main() -> None:
     counts = resolution["status"].value_counts().to_dict()
     print(f"wrote {output_csv}")
     print(f"wrote {summary_md}")
-    print(f"available_public_test_ids={int(counts.get('available_public_test', 0))}")
-    print(f"unreleased_private_placeholder_ids={int(counts.get('unreleased_private_placeholder', 0))}")
+    print(f"available_local_test_ids={int(counts.get('available_local_test', 0))}")
+    print(f"unavailable_test_placeholder_ids={int(counts.get('unavailable_test_placeholder', 0))}")
 
 
 if __name__ == "__main__":
     main()
-

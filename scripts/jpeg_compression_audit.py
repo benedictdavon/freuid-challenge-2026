@@ -374,14 +374,14 @@ def load_metadata(data_root: Path, split_paths: list[Path], include_public: bool
         return train, pd.DataFrame()
 
     resolution = pd.read_csv(TEST_RESOLUTION_CSV, dtype={"id": str}, low_memory=False)
-    public = resolution.loc[resolution["status"] == "available_public_test", ["id", "image_path"]].copy()
-    public["label"] = np.nan
-    public["document_type"] = ""
-    public["is_digital"] = np.nan
-    public["fold"] = np.nan
-    public["split"] = "public_test"
-    public["image_path"] = public["image_path"].astype(str)
-    return train, public
+    local_test = resolution.loc[resolution["status"] == "available_local_test", ["id", "image_path"]].copy()
+    local_test["label"] = np.nan
+    local_test["document_type"] = ""
+    local_test["is_digital"] = np.nan
+    local_test["fold"] = np.nan
+    local_test["split"] = "local_test"
+    local_test["image_path"] = local_test["image_path"].astype(str)
+    return train, local_test
 
 
 def inspect_all(metadata: pd.DataFrame, *, data_root: Path, max_residual_side: int, progress_every: int) -> pd.DataFrame:
@@ -768,13 +768,13 @@ def write_markdown_report(
         view = correlations[(corr_fold.eq("all") | corr_fold4) & (correlations["feature"].isin(["jpeg_quality_estimate_luma", "recompression_residual_q75_mean_abs"]))]
         lines.extend([markdown_table(view), ""])
         lines.append("Interpretation: QF is only explanatory if it both predicts fraud and correlates with the affected model scores on fold 4. The residual rows are included as a stronger compression/artifact diagnostic.")
-    lines.extend(["", "### Does public-test QF distribution resemble any train fold?", ""])
+    lines.extend(["", "### Does local test QF distribution resemble any train fold?", ""])
     if not public_best.empty:
         row = public_best.iloc[0]
         lines.append(f"- Closest train fold by aggregate metadata distance: `{row['fold']}` with distance `{float(row['aggregate_distance']):.6f}`.")
         lines.extend(["", markdown_table(resemblance.head(5)), ""])
     else:
-        lines.append("No public-test rows were available for resemblance analysis.")
+        lines.append("No local test rows were available for resemblance analysis.")
     lines.extend(["", "### Strongest diagnostic", ""])
     if not strongest_single.empty:
         row = strongest_single.iloc[0]
@@ -852,7 +852,7 @@ def main() -> None:
 
     inspected = inspect_all(all_meta, data_root=data_root, max_residual_side=args.max_residual_side, progress_every=args.progress_every)
     train = inspected.loc[inspected["split"] == "train"].copy()
-    public = inspected.loc[inspected["split"] == "public_test"].copy()
+    public = inspected.loc[inspected["split"] == "local_test"].copy()
 
     per_image_cols = [
         "id",

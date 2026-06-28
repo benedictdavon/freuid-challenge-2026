@@ -24,3 +24,13 @@ python scripts/audit_data.py --config configs/data_audit.yaml
 
 The audit writes metadata summaries to `reports/data_audit.md` and
 `outputs/audit/summary.json`. It does not copy or publish raw dataset images.
+
+## License and External Resources
+
+The source code is available under the MIT License. See `LICENSE`.
+
+Competition data, generated reports, predictions, checkpoints, and external
+source trees are not stored in this repository.
+
+Pretrained models, external resources, and checkpoint setup notes are listed in
+`TECHNICAL_REPORT.md`.

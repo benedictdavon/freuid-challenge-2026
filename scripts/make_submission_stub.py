@@ -10,8 +10,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 WARNING = (
-    "Private-test placeholder IDs filled with 0.0 for current public LB only. "
-    "Replace when private images are released."
+    "Unavailable sample-submission IDs are filled with 0.0. "
+    "Organizer confirmation is pending for this workflow."
 )
 
 
@@ -33,10 +33,10 @@ def load_predictions(path: Path) -> pd.DataFrame:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Create a valid FREUID public-LB submission stub.")
+    parser = argparse.ArgumentParser(description="Create a FREUID submission file from local test predictions.")
     parser.add_argument("--sample-submission", default="data/sample_submission.csv")
     parser.add_argument("--test-id-resolution", default="reports/test_id_resolution.csv")
-    parser.add_argument("--public-predictions", required=True, help="CSV with id plus score/label for available public-test ids.")
+    parser.add_argument("--public-predictions", required=True, help="CSV with id plus score/label for available local test ids.")
     parser.add_argument("--output", default="outputs/submissions/public_lb_stub.csv")
     args = parser.parse_args()
 
@@ -46,14 +46,14 @@ def main() -> None:
     sample_df["id"] = sample_df["id"].astype(str)
     resolution["id"] = resolution["id"].astype(str)
 
-    available_ids = set(resolution.loc[resolution["status"] == "available_public_test", "id"])
+    available_ids = set(resolution.loc[resolution["status"] == "available_local_test", "id"])
     prediction_ids = set(predictions["id"])
     missing_predictions = sorted(available_ids - prediction_ids)
     extra_predictions = sorted(prediction_ids - available_ids)
     if missing_predictions:
-        raise ValueError(f"Missing predictions for {len(missing_predictions)} available public-test ids.")
+        raise ValueError(f"Missing predictions for {len(missing_predictions)} available local test ids.")
     if extra_predictions:
-        raise ValueError(f"Predictions include {len(extra_predictions)} ids that are not available public-test ids.")
+        raise ValueError(f"Predictions include {len(extra_predictions)} ids that are not available local test ids.")
 
     pred_map = dict(zip(predictions["id"], predictions["label"]))
     output = sample_df[["id"]].copy()
@@ -69,8 +69,8 @@ def main() -> None:
     print(WARNING)
     print(f"wrote {output_path}")
     print(f"rows={len(output)}")
-    print(f"real_public_predictions={len(available_ids)}")
-    print(f"private_placeholder_zeroes={len(output) - len(available_ids)}")
+    print(f"local_test_predictions={len(available_ids)}")
+    print(f"unavailable_test_placeholder_zeroes={len(output) - len(available_ids)}")
 
 
 if __name__ == "__main__":

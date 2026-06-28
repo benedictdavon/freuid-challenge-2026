@@ -325,13 +325,13 @@ def write_report(summary: dict[str, Any], reports_dir: Path) -> None:
     for key, value in summary["counts"].items():
         lines.append(f"- {key}: {value}")
     lines.extend(["", f"Count reconciliation status: **{summary['count_reconciliation_status']}**"])
-    if summary["count_reconciliation_status"] == "expected_unreleased_private_test_placeholders":
+    if summary["count_reconciliation_status"] == "expected_unavailable_test_placeholders":
         lines.extend(
             [
                 "",
-                "The sample submission contains IDs whose private-test images are not locally released yet.",
-                "For current public-LB submissions, predict available public-test images and fill unreleased private-placeholder IDs with `0.0`.",
-                "Final/private submissions require real predictions after private images are released.",
+                "The sample submission contains IDs without matching local test image files.",
+                "Placeholder-format files may fill unresolved IDs with `0.0` only after organizer confirmation.",
+                "Final submissions require predictions for every required test image.",
             ]
         )
     lines.extend(["", "## Schema Validation"])
@@ -485,7 +485,7 @@ def main() -> None:
     if counts["train_image_count"] == 0 and counts["missing_train_files"] == counts["train_labels_row_count"]:
         mismatch_status = "unresolved: train CSV exists but local train image directory is empty"
     elif counts["test_image_count"] != counts["sample_submission_row_count"] and test_csv_df is None:
-        mismatch_status = "expected_unreleased_private_test_placeholders"
+        mismatch_status = "expected_unavailable_test_placeholders"
     elif counts["test_image_count"] != counts["sample_submission_row_count"]:
         mismatch_status = "unresolved: public_test image count does not match sample_submission row count"
     elif missing_train_files or missing_test_files:
@@ -498,9 +498,9 @@ def main() -> None:
         "fold_leakage_exact_hashes": "Exact duplicate hash scan not enabled." if not hash_files else f"{len(hash_dupes)} rows share duplicate hashes.",
         "train_test_similarity": "Do not infer test labels from train/test image similarity; use diagnostics only for leakage risk.",
         "count_mismatch": (
-            f"{mismatch_status}; available public-test images can be predicted for current public LB, "
-            "and unreleased private-test ids use 0.0 placeholders until private images are released."
-            if mismatch_status == "expected_unreleased_private_test_placeholders"
+            f"{mismatch_status}; available local test images can be predicted, "
+            "and unresolved sample-submission IDs can use 0.0 placeholders only after organizer confirmation."
+            if mismatch_status == "expected_unavailable_test_placeholders"
             else mismatch_status
         ),
         "captured_domain_rarity": f"is_digital=False rows: {int((train_df['is_digital_normalized'] == False).sum())}",
@@ -534,15 +534,14 @@ def main() -> None:
         },
         "risks": risks,
         "decision": (
-            "Train data and public-test data are usable; unreleased private-test IDs require dummy outputs "
-            "for current public-LB submissions."
-            if mismatch_status == "expected_unreleased_private_test_placeholders"
+            "Train data and local test data are usable; unresolved sample-submission IDs need organizer-confirmed placeholder handling."
+            if mismatch_status == "expected_unavailable_test_placeholders"
             else "Training is blocked until non-placeholder missing image files or unresolved dataset path issues are fixed."
         ),
         "next_action": (
             "Generate validation splits, validate metrics on real train metadata, and run exactly one sanity baseline "
-            "to verify training/inference/submission plumbing. Replace private placeholders when private images are released."
-            if mismatch_status == "expected_unreleased_private_test_placeholders"
+            "to verify training, inference, and submission plumbing. Confirm placeholder handling with the organizer."
+            if mismatch_status == "expected_unavailable_test_placeholders"
             else "After dataset path reconciliation, rerun this audit, then generate validation splits and validate metrics on real train metadata."
         ),
     }

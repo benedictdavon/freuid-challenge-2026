@@ -54,7 +54,7 @@ def test_submission_stub_preserves_order_and_placeholders(tmp_path: Path) -> Non
     pd.DataFrame(
         {
             "id": ["a", "b", "c"],
-            "status": ["available_public_test", "unreleased_private_placeholder", "available_public_test"],
+            "status": ["available_local_test", "unavailable_test_placeholder", "available_local_test"],
             "image_path": ["public_test/a.jpeg", "", "public_test/c.jpeg"],
             "resolved_path": ["public_test/a.jpeg", "", "public_test/c.jpeg"],
         }
@@ -64,7 +64,7 @@ def test_submission_stub_preserves_order_and_placeholders(tmp_path: Path) -> Non
     stats = build_submission(sample, resolution, predictions, output)
     result = pd.read_csv(output)
 
-    assert stats == {"rows": 3, "available_public_test_ids": 2, "private_placeholder_ids": 1}
+    assert stats == {"rows": 3, "available_local_test_ids": 2, "unavailable_test_placeholder_ids": 1}
     assert result["id"].tolist() == ["a", "b", "c"]
     assert result["label"].tolist() == [0.25, 0.0, 0.75]
 

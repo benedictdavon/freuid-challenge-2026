@@ -26,8 +26,8 @@ from freuid.metrics.freuid import apcer_at_bpcer, score_metrics
 
 
 PLACEHOLDER_WARNING = (
-    "Private-test placeholder IDs filled with 0.0 for current public LB only. "
-    "Replace when private images are released."
+    "Unavailable sample-submission IDs are filled with 0.0. "
+    "Organizer confirmation is pending for this workflow."
 )
 
 BPCER_TARGETS = (0.001, 0.005, 0.01, 0.02, 0.05, 0.10)
@@ -1526,12 +1526,12 @@ def build_submission(sample_submission: Path, resolution_csv: Path, predictions:
     sample["id"] = sample["id"].astype(str)
     predictions = predictions.copy()
     predictions["id"] = predictions["id"].astype(str)
-    available_ids = set(resolution.loc[resolution["status"] == "available_public_test", "id"])
+    available_ids = set(resolution.loc[resolution["status"] == "available_local_test", "id"])
     prediction_ids = set(predictions["id"])
     missing = available_ids - prediction_ids
     extra = prediction_ids - available_ids
     if missing:
-        raise RuntimeError(f"Missing public predictions for {len(missing)} available ids.")
+        raise RuntimeError(f"Missing predictions for {len(missing)} available local test ids.")
     if extra:
         raise RuntimeError(f"Unexpected predictions for {len(extra)} ids not marked available.")
     pred_map = dict(zip(predictions["id"], predictions["score"]))
@@ -1543,7 +1543,7 @@ def build_submission(sample_submission: Path, resolution_csv: Path, predictions:
         raise RuntimeError("Submission scores must be finite and in [0, 1].")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output.to_csv(output_path, index=False)
-    return {"rows": len(output), "available_public_test_ids": len(available_ids), "private_placeholder_ids": len(output) - len(available_ids)}
+    return {"rows": len(output), "available_local_test_ids": len(available_ids), "unavailable_test_placeholder_ids": len(output) - len(available_ids)}
 
 
 def _checkpoint_sort_key(metrics: dict[str, Any]) -> tuple[float, float]:
@@ -1933,7 +1933,7 @@ def validate_main(argv: list[str] | None = None) -> None:
 
 
 def infer_main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Run public-test inference for available FREUID public-test IDs.")
+    parser = argparse.ArgumentParser(description="Run inference for available FREUID local test IDs.")
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", default=None)
     parser.add_argument("--checkpoints", nargs="+", default=None)
@@ -1960,7 +1960,7 @@ def infer_main(argv: list[str] | None = None) -> None:
         torch.cuda.reset_peak_memory_stats(device)
     _, eval_tf = build_transforms(int(config["model"]["image_size"]), transform_config(config))
     resolution = pd.read_csv("reports/test_id_resolution.csv", dtype={"id": str, "status": str, "image_path": str, "resolved_path": str})
-    public_df = resolution[resolution["status"] == "available_public_test"][["id", "image_path"]].copy()
+    public_df = resolution[resolution["status"] == "available_local_test"][["id", "image_path"]].copy()
     batch_size = int(args.batch_size or config["training"]["batch_size"])
     loader = DataLoader(
         build_dataset(public_df, Path(config["data"]["root"]), eval_tf, require_label=False, config=config),
@@ -2001,15 +2001,15 @@ def infer_main(argv: list[str] | None = None) -> None:
     predictions = predictions[output_cols]
     output_path.parent.mkdir(parents=True, exist_ok=True)
     predictions.to_csv(output_path, index=False)
-    logger.item("public_predictions", output_path)
-    logger.item("available_public_test_ids", len(predictions))
+    logger.item("local_test_predictions", output_path)
+    logger.item("available_local_test_ids", len(predictions))
     if device.type == "cuda":
         logger.item("peak_gpu_memory_gb", f"{float(torch.cuda.max_memory_allocated(device) / (1024**3)):.3f}")
     logger.close()
 
 
 def submit_main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Create a FREUID placeholder-safe submission CSV from public predictions.")
+    parser = argparse.ArgumentParser(description="Create a FREUID submission CSV from local test predictions.")
     parser.add_argument("--config", required=True)
     parser.add_argument("--predictions", required=True)
     parser.add_argument("--output", default=None)
@@ -2031,8 +2031,8 @@ def submit_main(argv: list[str] | None = None) -> None:
     logger.item("warning", PLACEHOLDER_WARNING)
     logger.item("submission", output_path)
     logger.item("submission_rows", stats["rows"])
-    logger.item("available_public_test_ids", stats["available_public_test_ids"])
-    logger.item("private_placeholder_ids", stats["private_placeholder_ids"])
+    logger.item("available_local_test_ids", stats["available_local_test_ids"])
+    logger.item("unavailable_test_placeholder_ids", stats["unavailable_test_placeholder_ids"])
     logger.close()
 
 
