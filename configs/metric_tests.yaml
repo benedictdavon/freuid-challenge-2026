@@ -1,0 +1,6 @@
+label_convention:
+  genuine: 0
+  fraud: 1
+score_direction: higher_is_more_fraudulent
+target_bpcer: 0.01
+
