@@ -1,2 +1,4 @@
+* text=auto eol=lf
+
 assets/checkpoints/**/*.pt filter=lfs diff=lfs merge=lfs -text
 assets/memories/*.pt filter=lfs diff=lfs merge=lfs -text
