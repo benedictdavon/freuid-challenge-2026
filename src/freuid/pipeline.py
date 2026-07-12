@@ -17,7 +17,7 @@ import torch
 import torch.nn as nn
 import yaml
 from PIL import Image, ImageEnhance, ImageFilter
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision import models, transforms
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as TF
@@ -44,6 +44,41 @@ FIXED_VIEW_BOXES: dict[str, tuple[float, float, float, float]] = {
     "bottom_left_corner": (0.00, 0.75, 0.25, 1.00),
     "bottom_right_corner": (0.75, 0.75, 1.00, 1.00),
 }
+
+
+class BCEFocalMixLoss(nn.Module):
+    """Stable BCE-with-logits plus binary focal-loss mixture."""
+
+    def __init__(
+        self,
+        *,
+        focal_alpha: float = 0.25,
+        focal_gamma: float = 1.5,
+        focal_weight: float = 0.25,
+        bce_weight: float = 0.75,
+    ) -> None:
+        super().__init__()
+        if focal_gamma < 0.0:
+            raise ValueError("focal_gamma must be non-negative.")
+        if focal_weight < 0.0 or bce_weight < 0.0:
+            raise ValueError("focal_weight and bce_weight must be non-negative.")
+        if focal_weight == 0.0 and bce_weight == 0.0:
+            raise ValueError("At least one of focal_weight or bce_weight must be positive.")
+        if not 0.0 <= focal_alpha <= 1.0:
+            raise ValueError("focal_alpha must be in [0, 1].")
+        self.focal_alpha = float(focal_alpha)
+        self.focal_gamma = float(focal_gamma)
+        self.focal_weight = float(focal_weight)
+        self.bce_weight = float(bce_weight)
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        targets = targets.to(dtype=logits.dtype)
+        bce = torch.nn.functional.binary_cross_entropy_with_logits(logits, targets, reduction="none")
+        pt = torch.exp(-bce)
+        alpha_t = self.focal_alpha * targets + (1.0 - self.focal_alpha) * (1.0 - targets)
+        focal = alpha_t * torch.pow(1.0 - pt, self.focal_gamma) * bce
+        mixed = self.bce_weight * bce + self.focal_weight * focal
+        return mixed.mean()
 
 
 class RunLogger:
@@ -1279,6 +1314,67 @@ def load_split(config: dict[str, Any], fold: int | None = None) -> tuple[pd.Data
     return train_df, valid_df
 
 
+def _loss_config(config: dict[str, Any]) -> dict[str, Any]:
+    loss_cfg = config.get("loss")
+    if isinstance(loss_cfg, dict):
+        return dict(loss_cfg)
+    legacy_loss = config.get("training", {}).get("loss")
+    if legacy_loss is None:
+        return {"name": "bce"}
+    if isinstance(legacy_loss, str):
+        normalized = legacy_loss.strip()
+        if normalized in {"BCEWithLogitsLoss", "bce", "BCE"}:
+            return {"name": "bce", "legacy": normalized}
+        raise ValueError(f"Unsupported legacy training.loss value: {legacy_loss}")
+    if isinstance(legacy_loss, dict):
+        return dict(legacy_loss)
+    raise ValueError(f"Unsupported loss configuration: {loss_cfg!r}")
+
+
+def build_loss(
+    config: dict[str, Any],
+    train_df: pd.DataFrame | None = None,
+    *,
+    device: torch.device | str | None = None,
+) -> tuple[nn.Module, dict[str, Any]]:
+    loss_cfg = _loss_config(config)
+    name = str(loss_cfg.get("name", "bce")).strip().lower()
+    resolved: dict[str, Any] = {"name": name}
+    target_device = torch.device(device) if device is not None else torch.device("cpu")
+    if name in {"bce", "bcewithlogitsloss"}:
+        return nn.BCEWithLogitsLoss(), {"name": "bce", "implementation": "BCEWithLogitsLoss"}
+    if name == "bce_pos_weight":
+        raw_pos_weight = loss_cfg.get("pos_weight", "auto")
+        if raw_pos_weight == "auto":
+            if train_df is None:
+                raise ValueError("pos_weight: auto requires the training fold dataframe.")
+            label_col = str(config.get("data", {}).get("label_col", "label"))
+            labels = train_df[label_col].astype(int).to_numpy()
+            positives = int((labels == 1).sum())
+            negatives = int((labels == 0).sum())
+            if positives <= 0 or negatives <= 0:
+                raise ValueError("pos_weight: auto requires both positive and negative training labels.")
+            pos_weight = float(negatives / positives)
+            resolved.update({"pos_weight": pos_weight, "pos_weight_source": "auto_train_fold", "positives": positives, "negatives": negatives})
+        else:
+            pos_weight = float(raw_pos_weight)
+            if pos_weight <= 0.0:
+                raise ValueError("pos_weight must be positive.")
+            resolved.update({"pos_weight": pos_weight, "pos_weight_source": "config"})
+        weight_tensor = torch.tensor([pos_weight], dtype=torch.float32, device=target_device)
+        return nn.BCEWithLogitsLoss(pos_weight=weight_tensor), resolved
+    if name == "bce_focal_mix":
+        params = {
+            "focal_alpha": float(loss_cfg.get("focal_alpha", 0.25)),
+            "focal_gamma": float(loss_cfg.get("focal_gamma", 1.5)),
+            "focal_weight": float(loss_cfg.get("focal_weight", 0.25)),
+            "bce_weight": float(loss_cfg.get("bce_weight", 0.75)),
+        }
+        resolved.update(params)
+        return BCEFocalMixLoss(**params), resolved
+    raise ValueError(f"Unsupported loss.name: {name}")
+
+
 def binary_auc(y_true: np.ndarray, y_score: np.ndarray) -> float:
     labels = np.asarray(y_true).astype(int)
     scores = np.asarray(y_score, dtype=float)
@@ -1550,6 +1646,91 @@ def _checkpoint_sort_key(metrics: dict[str, Any]) -> tuple[float, float]:
     return (float(metrics["freuid_error_score"]), float(metrics["apcer_at_1pct_bpcer"]))
 
 
+def _format_fold_path(value: str | Path, fold: int) -> Path:
+    return Path(str(value).format(fold=fold))
+
+
+def maybe_load_initial_checkpoint(
+    model: nn.Module,
+    config: dict[str, Any],
+    fold: int,
+    logger: RunLogger | None = None,
+) -> dict[str, Any] | None:
+    training_cfg = config.get("training", {}) or {}
+    checkpoint_value = training_cfg.get("init_checkpoint")
+    template_value = training_cfg.get("init_checkpoint_template")
+    if checkpoint_value and template_value:
+        raise ValueError("Configure only one of training.init_checkpoint or training.init_checkpoint_template.")
+    if not checkpoint_value and not template_value:
+        return None
+    checkpoint_path = _format_fold_path(template_value, fold) if template_value else Path(str(checkpoint_value))
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(f"Initial checkpoint does not exist: {checkpoint_path}")
+    checkpoint = torch.load(checkpoint_path, map_location="cpu")
+    state_dict = checkpoint.get("model_state_dict") if isinstance(checkpoint, dict) else checkpoint
+    if not isinstance(state_dict, dict):
+        raise ValueError(f"Initial checkpoint does not contain a model state dict: {checkpoint_path}")
+    strict = bool(training_cfg.get("init_checkpoint_strict", True))
+    load_result = model.load_state_dict(state_dict, strict=strict)
+    missing_keys = list(getattr(load_result, "missing_keys", []))
+    unexpected_keys = list(getattr(load_result, "unexpected_keys", []))
+    info = {
+        "path": str(checkpoint_path),
+        "strict": strict,
+        "missing_keys": missing_keys,
+        "unexpected_keys": unexpected_keys,
+        "source_epoch": checkpoint.get("epoch") if isinstance(checkpoint, dict) else None,
+        "source_fold": checkpoint.get("fold") if isinstance(checkpoint, dict) else None,
+    }
+    if logger is not None:
+        logger.item("init_checkpoint", checkpoint_path)
+        logger.item("init_checkpoint_strict", strict)
+        if info["source_epoch"] is not None:
+            logger.item("init_checkpoint_source_epoch", info["source_epoch"])
+        if missing_keys:
+            logger.item("init_checkpoint_missing_keys", ",".join(missing_keys[:10]))
+        if unexpected_keys:
+            logger.item("init_checkpoint_unexpected_keys", ",".join(unexpected_keys[:10]))
+    return info
+
+
+def build_train_sampler(
+    train_df: pd.DataFrame,
+    config: dict[str, Any],
+) -> tuple[WeightedRandomSampler | None, bool, dict[str, Any] | None]:
+    training_cfg = config.get("training", {}) or {}
+    weight_col = training_cfg.get("sample_weight_col")
+    if not weight_col:
+        return None, True, None
+    weight_col = str(weight_col)
+    if weight_col not in train_df.columns:
+        raise ValueError(f"training.sample_weight_col={weight_col!r} is missing from the training frame.")
+    weights = train_df[weight_col].to_numpy(dtype=float)
+    if len(weights) == 0:
+        raise ValueError("Weighted sampler requires at least one training row.")
+    if not np.isfinite(weights).all() or np.any(weights <= 0.0):
+        raise ValueError(f"Sample weights in {weight_col!r} must be finite and strictly positive.")
+    epoch_multiplier = float(training_cfg.get("weighted_sampler_epoch_multiplier", 1.0))
+    if not np.isfinite(epoch_multiplier) or epoch_multiplier <= 0.0:
+        raise ValueError("training.weighted_sampler_epoch_multiplier must be a finite positive value.")
+    num_samples = max(1, int(round(len(weights) * epoch_multiplier)))
+    sampler = WeightedRandomSampler(
+        weights=torch.as_tensor(weights, dtype=torch.double),
+        num_samples=num_samples,
+        replacement=True,
+    )
+    stats = {
+        "sample_weight_col": weight_col,
+        "sample_weight_min": float(np.min(weights)),
+        "sample_weight_mean": float(np.mean(weights)),
+        "sample_weight_max": float(np.max(weights)),
+        "sample_weight_p95": float(np.quantile(weights, 0.95)),
+        "weighted_sampler_num_samples": int(num_samples),
+        "weighted_sampler_epoch_multiplier": float(epoch_multiplier),
+    }
+    return sampler, False, stats
+
+
 def train_one_fold(
     config: dict[str, Any],
     config_path: Path,
@@ -1605,10 +1786,17 @@ def train_one_fold(
         logger.item("view_count", len(view_names))
         logger.item("view_names", ",".join(view_names))
 
+    train_sampler, train_shuffle, sampler_info = build_train_sampler(train_df, config)
+    if sampler_info is not None:
+        logger.section("Sampler")
+        for key, value in sampler_info.items():
+            logger.item(key, value)
+
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,
+        shuffle=train_shuffle,
+        sampler=train_sampler,
         num_workers=args.num_workers,
         pin_memory=True,
     )
@@ -1626,13 +1814,17 @@ def train_one_fold(
         logger.item("deviation", deviation)
     for key, value in model_metadata.items():
         logger.item(f"model_{key}", value)
+    init_checkpoint_info = maybe_load_initial_checkpoint(model, config, fold, logger=logger)
     model.to(device)
     ema = None
     if bool(config["training"].get("ema", False)):
         ema = ModelEma(model, decay=float(config["training"].get("ema_decay", 0.999)))
         logger.item("ema", f"enabled decay={ema.decay}")
 
-    criterion = nn.BCEWithLogitsLoss()
+    criterion, loss_info = build_loss(config, train_df, device=device)
+    logger.section("Loss")
+    for key, value in loss_info.items():
+        logger.item(f"loss_{key}", value)
     trainable_parameters = [parameter for parameter in model.parameters() if parameter.requires_grad]
     if not trainable_parameters:
         raise RuntimeError("No trainable model parameters found.")
@@ -1774,6 +1966,8 @@ def train_one_fold(
         "fallback_used": model_metadata["fallback_used"],
         "model": model_metadata,
     }
+    if init_checkpoint_info is not None:
+        outputs["init_checkpoint"] = init_checkpoint_info
     metrics_path = run_dir / "epoch_metrics.csv"
     pd.DataFrame(all_epoch_rows).to_csv(metrics_path, index=False)
     outputs["epoch_metrics"] = str(metrics_path)
@@ -1909,7 +2103,7 @@ def validate_main(argv: list[str] | None = None) -> None:
         raise RuntimeError("CUDA GPU is required for validation.")
     device = torch.device("cuda")
     torch.cuda.reset_peak_memory_stats(device)
-    _, valid_df = load_split(config, args.fold)
+    train_df, valid_df = load_split(config, args.fold)
     _, eval_tf = build_transforms(int(config["model"]["image_size"]), transform_config(config))
     loader = DataLoader(
         build_dataset(valid_df, Path(config["data"]["root"]), eval_tf, require_label=True, config=config),
@@ -1919,7 +2113,10 @@ def validate_main(argv: list[str] | None = None) -> None:
         pin_memory=True,
     )
     model, deviations = load_checkpoint_model(config, Path(args.checkpoint), device)
-    criterion = nn.BCEWithLogitsLoss()
+    criterion, loss_info = build_loss(config, train_df, device=device)
+    logger.section("Loss")
+    for key, value in loss_info.items():
+        logger.item(f"loss_{key}", value)
     predictions, valid_stats = predict(model, loader, device, amp=bool(config["training"].get("amp", True)), max_batches=args.max_valid_batches, label="valid", logger=logger, criterion=criterion)
     labels = valid_df.set_index("id").loc[predictions["id"], "label"].astype(int).to_numpy()
     metrics = {**metric_row(labels, predictions["score"].to_numpy(dtype=float)), **valid_stats, "valid_rows": len(predictions)}

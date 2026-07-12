@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!requirements.lock
+!prepare_submission.py
+!freuid_repro/
+!freuid_repro/**
+!assets/
+!assets/**
+
+# Never copy host interpreter artifacts into the Linux image.
+**/__pycache__/
+**/*.pyc
