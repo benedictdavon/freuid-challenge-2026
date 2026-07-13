@@ -1,0 +1,831 @@
+{
+  "checkpoint_hashes": [
+    {
+      "path": "assets/checkpoints/e002/fold0_best.pt",
+      "sha256": "6d7bd7081d6dfd642ba15fa39bd07bc827ad207e4d96985a40bc3a2cc766097b",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold1_best.pt",
+      "sha256": "5017351433cab146116b5fc82e4ad1b7409a8c824c21bfeaad0df3b482e01c2a",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold2_best.pt",
+      "sha256": "b9ca09f0975cd17ccc39a9a51f7e8cae60d8b4b8f9c55f0e70e2fe2ea54d6687",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold3_best.pt",
+      "sha256": "9a2470a2a6bb5d9c3e777657ce296e7b4035b828df06be057ccfb6e0d6651d9c",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold4_best.pt",
+      "sha256": "142abc85729fcd3cb0ac069671abd96bed77c0f3409e8e7eeffd04b230dc4cf7",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold0_best.pt",
+      "sha256": "00f5d24c11ee2a78afd4a965d45d7d13358d4279d260f037298bf31fc058cb77",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold1_best.pt",
+      "sha256": "d0324aa32babeee6f5765f1e524a5b659a56479849ab3d193cc54fa03c9c63d0",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold2_best.pt",
+      "sha256": "defa818149407591cb2f04a1aa8e1c3c6afc7f137f54e398767715f17478c682",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold3_best.pt",
+      "sha256": "ece0fc4ab83df6143174785a2acdaeea7102dd80ed7d6ff3f403e359fc0a3256",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold4_best.pt",
+      "sha256": "345277796f595aff4d4263c0b265fb222c34c00d1ee60e76072b168aa34952a0",
+      "size_bytes": 81621990
+    }
+  ],
+  "commit_sha": "51c3595307cb1ab827c8934f5dbc77be55f786a3",
+  "config_hashes": [
+    {
+      "path": "assets/calibration/e017_tta_calibration.json",
+      "sha256": "ac403db4452cc6f3ad4569d78a7be793cf8deddbe4697d76e5ebb24567555763",
+      "size_bytes": 1649
+    },
+    {
+      "path": "assets/manifest.json",
+      "sha256": "1be4df9babb80219cdbfe7d9d50b9754b07ac5129cd38d16291d6b4d20a697e4",
+      "size_bytes": 1046410
+    },
+    {
+      "path": "configs/efficientnetv2s_384_full_image.yaml",
+      "sha256": "844376d469a1f2f75c0e779d2157f30520e517f9e6547cbeea1bda3060f5ad46",
+      "size_bytes": 3630
+    },
+    {
+      "path": "configs/efficientnetv2s_384_safe_aug_lr1e4.yaml",
+      "sha256": "5912f5b08b2bb792d5dda11bd31d5b7fe46cf2dd8c3587cc1d2d37c315742f9e",
+      "size_bytes": 5391
+    }
+  ],
+  "dependency_lock": {
+    "distributed": true,
+    "path": "requirements.lock",
+    "sha256": "69ffe24f0c7e73a5e5a09a5973657e503a960423afcc9de45bf20e6626785c45",
+    "size_bytes": 19148
+  },
+  "dockerfile": {
+    "distributed": true,
+    "path": "Dockerfile",
+    "sha256": "a6e4494fb8b7d5834a83622149bc57eed00a2c3810b7156d1ba5bc0ba51d4560",
+    "size_bytes": 1222
+  },
+  "files": [
+    {
+      "path": ".dockerignore",
+      "role": "docker_build_context_policy",
+      "sha256": "84fe4c7230573d9b0799e09589f0da1cb858d7474582cfe40e7cf187c860e1aa",
+      "size_bytes": 196
+    },
+    {
+      "path": ".github/workflows/reproducibility.yml",
+      "role": "reproducibility_ci",
+      "sha256": "53146f2a840a7cd3c313ac9c7dada2ea78aebddd707b52419f9de4abdc2f2e4b",
+      "size_bytes": 2279
+    },
+    {
+      "path": "Dockerfile",
+      "role": "dockerfile",
+      "sha256": "a6e4494fb8b7d5834a83622149bc57eed00a2c3810b7156d1ba5bc0ba51d4560",
+      "size_bytes": 1222
+    },
+    {
+      "path": "assets/calibration/e017_tta_calibration.json",
+      "role": "frozen_calibration",
+      "sha256": "ac403db4452cc6f3ad4569d78a7be793cf8deddbe4697d76e5ebb24567555763",
+      "size_bytes": 1649
+    },
+    {
+      "path": "assets/checkpoints/e002/fold0_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "6d7bd7081d6dfd642ba15fa39bd07bc827ad207e4d96985a40bc3a2cc766097b",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold1_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "5017351433cab146116b5fc82e4ad1b7409a8c824c21bfeaad0df3b482e01c2a",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold2_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "b9ca09f0975cd17ccc39a9a51f7e8cae60d8b4b8f9c55f0e70e2fe2ea54d6687",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold3_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "9a2470a2a6bb5d9c3e777657ce296e7b4035b828df06be057ccfb6e0d6651d9c",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e002/fold4_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "142abc85729fcd3cb0ac069671abd96bed77c0f3409e8e7eeffd04b230dc4cf7",
+      "size_bytes": 81617218
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold0_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "00f5d24c11ee2a78afd4a965d45d7d13358d4279d260f037298bf31fc058cb77",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold1_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "d0324aa32babeee6f5765f1e524a5b659a56479849ab3d193cc54fa03c9c63d0",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold2_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "defa818149407591cb2f04a1aa8e1c3c6afc7f137f54e398767715f17478c682",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold3_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "ece0fc4ab83df6143174785a2acdaeea7102dd80ed7d6ff3f403e359fc0a3256",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/checkpoints/e005d/fold4_best.pt",
+      "role": "frozen_checkpoint",
+      "sha256": "345277796f595aff4d4263c0b265fb222c34c00d1ee60e76072b168aa34952a0",
+      "size_bytes": 81621990
+    },
+    {
+      "path": "assets/manifest.json",
+      "role": "asset_manifest",
+      "sha256": "1be4df9babb80219cdbfe7d9d50b9754b07ac5129cd38d16291d6b4d20a697e4",
+      "size_bytes": 1046410
+    },
+    {
+      "path": "assets/memories/fold0_text_code.pt",
+      "role": "frozen_text_code_memory",
+      "sha256": "9857f4816fc98de5b05a07a84ec8c9a05f5e2f6a8c9031dbeccf1e13963225c2",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold1_text_code.pt",
+      "role": "frozen_text_code_memory",
+      "sha256": "ac760cf247081240cc9d3fd11f71b6c0a656ab47694c7d8338f5174d28987ec6",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold2_text_code.pt",
+      "role": "frozen_text_code_memory",
+      "sha256": "1769f12fcb249233c130493cc4a04218f253de192d7c744ddf203f4bf1e62698",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold3_text_code.pt",
+      "role": "frozen_text_code_memory",
+      "sha256": "48aab9ef40ec58859d126504ea1523bd81802e4a7ad37d7a96b6a572f27a2f7b",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold4_text_code.pt",
+      "role": "frozen_text_code_memory",
+      "sha256": "d1ee87eaede20e996ca1044523b2e8ce088da88c8c2c05dab10029180180eea5",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "configs/efficientnetv2s_384_full_image.yaml",
+      "role": "selected_training_config",
+      "sha256": "844376d469a1f2f75c0e779d2157f30520e517f9e6547cbeea1bda3060f5ad46",
+      "size_bytes": 3630
+    },
+    {
+      "path": "configs/efficientnetv2s_384_safe_aug_lr1e4.yaml",
+      "role": "selected_training_config",
+      "sha256": "5912f5b08b2bb792d5dda11bd31d5b7fe46cf2dd8c3587cc1d2d37c315742f9e",
+      "size_bytes": 5391
+    },
+    {
+      "path": "freuid_repro/__init__.py",
+      "role": "frozen_source",
+      "sha256": "953576bf736bd18b931a4fec97b9a542db6f0441cb74cea7be184c9782b71b9d",
+      "size_bytes": 243
+    },
+    {
+      "path": "freuid_repro/constants.py",
+      "role": "frozen_source",
+      "sha256": "edcc58870d6d3da1786cc712fab1f0228b81936145ce3ee06e99e6831e729b82",
+      "size_bytes": 1465
+    },
+    {
+      "path": "freuid_repro/e017_anchor.py",
+      "role": "frozen_source",
+      "sha256": "2b8412b98c2da2cb7eb7b9ec29dc34a73b2befa2dc34aa8b435bac6b21e637ba",
+      "size_bytes": 3953
+    },
+    {
+      "path": "freuid_repro/e024c.py",
+      "role": "frozen_source",
+      "sha256": "bfbbce66e42f9b3b446be49e23dbef931ef874c66d1079a80f700e57c65fa3c4",
+      "size_bytes": 955
+    },
+    {
+      "path": "freuid_repro/image_io.py",
+      "role": "frozen_source",
+      "sha256": "4fe34969a37e6b8024240b43d60e7193b0569e07e9710ce66a4db7da36182394",
+      "size_bytes": 2696
+    },
+    {
+      "path": "freuid_repro/inference.py",
+      "role": "frozen_source",
+      "sha256": "f54931469937d9c140af3ffe5a3354a4d5a44c211ad1b2c05667bec56399b397",
+      "size_bytes": 10275
+    },
+    {
+      "path": "freuid_repro/models.py",
+      "role": "frozen_source",
+      "sha256": "8c898403e3c431b96b339c1f6ec2a8d25aab3e31dddc206b84abdcdb0eefe576",
+      "size_bytes": 1944
+    },
+    {
+      "path": "freuid_repro/patch_features.py",
+      "role": "frozen_source",
+      "sha256": "d0e57b906e0daa0dd748fa389670195f3e6e434123a98ea68e6312aeebb99468",
+      "size_bytes": 1650
+    },
+    {
+      "path": "freuid_repro/patchcore.py",
+      "role": "frozen_source",
+      "sha256": "7988a62bf15bc796ce6a2152e99abc6e3c2ef9b0598c07ffcff552f85417d63b",
+      "size_bytes": 6764
+    },
+    {
+      "path": "freuid_repro/preprocessing.py",
+      "role": "frozen_source",
+      "sha256": "2f5f8fdd5cb12408e22d0516b505e5888464b767ef45ca9052e5ca974c52306b",
+      "size_bytes": 1625
+    },
+    {
+      "path": "freuid_repro/ranking.py",
+      "role": "frozen_source",
+      "sha256": "cc87672178ee842f99f7f16115b031e4e9f94dc6bf8724ec52322d678bcef2c2",
+      "size_bytes": 1151
+    },
+    {
+      "path": "freuid_repro/validation.py",
+      "role": "frozen_source",
+      "sha256": "0c06d696f848c916f7295ed4e56cad3b09bcec478fe3743952fa049a5fc5cb7a",
+      "size_bytes": 7721
+    },
+    {
+      "path": "prepare_submission.py",
+      "role": "frozen_source",
+      "sha256": "4e8fd1859e6e90d0310a0abf8b0c1d8ea4ec8e8e240fb578fceee6940396747a",
+      "size_bytes": 2397
+    },
+    {
+      "path": "requirements-test.in",
+      "role": "test_dependency_specification",
+      "sha256": "a0e201ecda2bc871726ea3bb5db9cfe6b2109f60d8da88eecf910b790794b03d",
+      "size_bytes": 14
+    },
+    {
+      "path": "requirements-test.lock",
+      "role": "test_dependency_lock",
+      "sha256": "b214b4411359f5cb67bc97239162236dd9893ccd07370b25222ac50811aa8ab3",
+      "size_bytes": 5678
+    },
+    {
+      "path": "requirements.lock",
+      "role": "dependency_lock",
+      "sha256": "69ffe24f0c7e73a5e5a09a5973657e503a960423afcc9de45bf20e6626785c45",
+      "size_bytes": 19148
+    },
+    {
+      "path": "scripts/__init__.py",
+      "role": "frozen_source",
+      "sha256": "0181c6ed4e2feea6063587139a701a47b3b5b70d1ecb82f7fa0cc19562841db1",
+      "size_bytes": 51
+    },
+    {
+      "path": "scripts/build_technical_report_pdf.py",
+      "role": "frozen_source",
+      "sha256": "f9ddaad67b1a2bc5edf1cca40825c7073ae2dd26545553ce89f00b98101e1ed8",
+      "size_bytes": 40062
+    },
+    {
+      "path": "scripts/e017_tta_probe.py",
+      "role": "frozen_source",
+      "sha256": "ad3ec87b8eb6057f81513a72f66276a11bffcc8e5de8bcb03b77f60db7289b75",
+      "size_bytes": 45350
+    },
+    {
+      "path": "scripts/e024b_fold1_diagnostic.py",
+      "role": "frozen_source",
+      "sha256": "3d168760d5226b62e94053e2f32b14ae66f5fc0d59735b811b7d8adf968c3f29",
+      "size_bytes": 30366
+    },
+    {
+      "path": "scripts/e024c_public_inference.py",
+      "role": "frozen_source",
+      "sha256": "dfb3a039028f211fbabbc67accf9ec592479f050b346b5f6c9b938ec05ae55df",
+      "size_bytes": 21105
+    },
+    {
+      "path": "scripts/e024c_text_code_only_patchcore.py",
+      "role": "frozen_source",
+      "sha256": "9c21af7be117569b22f8a38673a19a2d3eebfee4c36ba3093097f24f110c2422",
+      "size_bytes": 14240
+    },
+    {
+      "path": "scripts/generalized_patchcore_memory_build.py",
+      "role": "frozen_source",
+      "sha256": "698aa8cab613124b1cb1116a0e6f0aabf46c6705813f7f5016b91da916516967",
+      "size_bytes": 2483
+    },
+    {
+      "path": "scripts/generalized_patchcore_score_folds.py",
+      "role": "frozen_source",
+      "sha256": "e8c653556fb17264135562c11e2df87654d5bcb323fcc156610a14e26fe1c673",
+      "size_bytes": 3420
+    },
+    {
+      "path": "scripts/generate_frozen_manifest.py",
+      "role": "frozen_source",
+      "sha256": "c90b5607207d180b391e1d3359b83666cee58e841f94be6d1e1dc2f0db8ae3aa",
+      "size_bytes": 20281
+    },
+    {
+      "path": "scripts/merge_private_predictions.py",
+      "role": "frozen_source",
+      "sha256": "fa8e59c8fa0aeb14f745f59729d4d9c8c12d3fc38fd290376d9d961a5fba3559",
+      "size_bytes": 10231
+    },
+    {
+      "path": "scripts/package_repro_assets.py",
+      "role": "frozen_source",
+      "sha256": "0afc60e16b4d191e9a04932abcf55d233212823f8aacb7310fee688983ae22cb",
+      "size_bytes": 20049
+    },
+    {
+      "path": "scripts/reproduce_public_predictions.py",
+      "role": "frozen_source",
+      "sha256": "0d8880dc0c615f8bafcfa68f73a5ca0f603e4465d9349e25486b0f73d5f38a3f",
+      "size_bytes": 10520
+    },
+    {
+      "path": "scripts/validate_submission.py",
+      "role": "frozen_source",
+      "sha256": "28f57e2461d0ea8f2eaad80a66303dc74309008f233b73c6967b3cf96b9f70b0",
+      "size_bytes": 5541
+    },
+    {
+      "path": "scripts/verify_assets.py",
+      "role": "frozen_source",
+      "sha256": "53b373a0586a397b3495e8c3f47ea5fcf71d089807a79046680f19886bf93a3b",
+      "size_bytes": 11193
+    },
+    {
+      "path": "scripts/verify_frozen_manifest.py",
+      "role": "frozen_source",
+      "sha256": "fc6767b813e3241fc7c5b926e304174201a817bc54212a12b5e273954b13b108",
+      "size_bytes": 13366
+    },
+    {
+      "path": "scripts/verify_patchcore_reduction.py",
+      "role": "frozen_source",
+      "sha256": "edd3622492e4b523a40953102899966568be31489bf8a3be74eb008a4cb01ba5",
+      "size_bytes": 20479
+    },
+    {
+      "path": "src/freuid/anomaly/__init__.py",
+      "role": "frozen_source",
+      "sha256": "f618b8c6fbec5fa4d7f5d87ea9f02bd55e2a378e3cffe803a7d37420ff9740ca",
+      "size_bytes": 67
+    },
+    {
+      "path": "src/freuid/anomaly/patch_features.py",
+      "role": "frozen_source",
+      "sha256": "8c43d18439a9e0f44c4ba77bc2b57ff97321f5d4465d98e146413787d12111db",
+      "size_bytes": 14431
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_categories.py",
+      "role": "frozen_source",
+      "sha256": "210c26260b783d2d3bdb21f049891ec456708ab179c1a4872b35bc1c79842436",
+      "size_bytes": 5552
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_category_memory.py",
+      "role": "frozen_source",
+      "sha256": "a2ecdef986395550c19cf4417f69e8df529f578dc728ad16a11d6d554b8b5b59",
+      "size_bytes": 5527
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_category_scoring.py",
+      "role": "frozen_source",
+      "sha256": "463c4a550a570e71f19ba9520928475c0551e7534e3431b308898fa6c06a75ff",
+      "size_bytes": 5419
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_fusion.py",
+      "role": "frozen_source",
+      "sha256": "4efc43245acd7572f1574dc2d778f2a8b4b6e9613a9c9c9f8843cf9da6aea202",
+      "size_bytes": 9446
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_memory.py",
+      "role": "frozen_source",
+      "sha256": "aaa6402eb8dc96cf21e41d9530cb522de58ca7f657d31e9aa0fcd0cddca341ad",
+      "size_bytes": 4816
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_scoring.py",
+      "role": "frozen_source",
+      "sha256": "3ff7da71afeefaa8c97cb31f44d59d5c52470cc8da41f6742868169ed7b231ba",
+      "size_bytes": 3975
+    },
+    {
+      "path": "src/freuid/embeddings/__init__.py",
+      "role": "frozen_source",
+      "sha256": "50190a158510a4f485bdbe6a62ca86ee1b7ef7108acc29d5c8f441b66d73da7f",
+      "size_bytes": 54
+    },
+    {
+      "path": "src/freuid/embeddings/e005d_embeddings.py",
+      "role": "frozen_source",
+      "sha256": "10f8d01c3395118e41b656ff88a6903dc0e5c2c6933f50f4ed04261374d23e77",
+      "size_bytes": 8162
+    },
+    {
+      "path": "src/freuid/embeddings/e014_probe.py",
+      "role": "frozen_source",
+      "sha256": "debdca5c893069b79e14d72e02ca9ece0b977d88b1e5f71beb39ab6eeefb0022",
+      "size_bytes": 25251
+    },
+    {
+      "path": "src/freuid/fields/__init__.py",
+      "role": "frozen_source",
+      "sha256": "28f644d0e6538201317cc62dd84b7d798ce3fe9608e73c4939586def8b510648",
+      "size_bytes": 150
+    },
+    {
+      "path": "src/freuid/fields/selective_anchor.py",
+      "role": "frozen_source",
+      "sha256": "824a2afc43bd2f18b4ef6c3b110364335ad3098db47280e301f248d708cb6f15",
+      "size_bytes": 12118
+    },
+    {
+      "path": "src/freuid/pipeline.py",
+      "role": "frozen_source",
+      "sha256": "09d8d8de4636ec0ceb7f3296ae1ecaa02a18e4033e76c1bb1861b800a2168e30",
+      "size_bytes": 103214
+    },
+    {
+      "path": "tests/test_offline_docker.py",
+      "role": "frozen_source",
+      "sha256": "d236ecfda2b02b910b54b1c7c317fd1891f1fdc615de406b054c6eac656e6f64",
+      "size_bytes": 3168
+    },
+    {
+      "path": "tests/test_repro_assets.py",
+      "role": "frozen_source",
+      "sha256": "2fdc3c0139f58ca7bc0c9feedf177828a85669aa635abf41b76abcf8a5e9560a",
+      "size_bytes": 10084
+    },
+    {
+      "path": "tests/test_repro_contract.py",
+      "role": "frozen_source",
+      "sha256": "44e55c5bec1682615e060fe76befb088351bdcd610b8dd147f4f1c6ef7c2d112",
+      "size_bytes": 4790
+    },
+    {
+      "path": "tests/test_repro_inference.py",
+      "role": "frozen_source",
+      "sha256": "1981303c37bca0090f00c37b7dfdc22181aed7f7bf714ab35d309023a232c816",
+      "size_bytes": 2987
+    },
+    {
+      "path": "tests/test_repro_merge.py",
+      "role": "frozen_source",
+      "sha256": "7b91a0a97f5d4ae0db46b3aca0def1e5d82fa2c97564e14cd1c024acd424c802",
+      "size_bytes": 3962
+    },
+    {
+      "path": "tests/test_repro_ranking_patchcore.py",
+      "role": "frozen_source",
+      "sha256": "591a83f6441544020d6bf7e1392641b4d5266abf72acd084c7901d7dde633351",
+      "size_bytes": 4950
+    }
+  ],
+  "freeze_mode": "STRICT_BEHAVIOR_FREEZE",
+  "generator": "scripts/generate_frozen_manifest.py",
+  "memory_hashes": [
+    {
+      "path": "assets/memories/fold0_text_code.pt",
+      "sha256": "9857f4816fc98de5b05a07a84ec8c9a05f5e2f6a8c9031dbeccf1e13963225c2",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold1_text_code.pt",
+      "sha256": "ac760cf247081240cc9d3fd11f71b6c0a656ab47694c7d8338f5174d28987ec6",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold2_text_code.pt",
+      "sha256": "1769f12fcb249233c130493cc4a04218f253de192d7c744ddf203f4bf1e62698",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold3_text_code.pt",
+      "sha256": "48aab9ef40ec58859d126504ea1523bd81802e4a7ad37d7a96b6a572f27a2f7b",
+      "size_bytes": 170662605
+    },
+    {
+      "path": "assets/memories/fold4_text_code.pt",
+      "sha256": "d1ee87eaede20e996ca1044523b2e8ce088da88c8c2c05dab10029180180eea5",
+      "size_bytes": 170662605
+    }
+  ],
+  "package_id": "E029_final_e024c_reproducibility_freeze",
+  "public_prediction": {
+    "distributed": false,
+    "reason": "Competition prediction artifact authenticated as provenance but not redistributed.",
+    "role": "frozen_public_prediction",
+    "sha256": "53e8d24f0d7c89a4ce32c7d9223993143cf1221e9b909bc10c4fa58c2323b535",
+    "size_bytes": 717567,
+    "source_path": "outputs/predictions/E024C_text_code_only_patchcore/E024C_text_code_patchcore_public_predictions.csv"
+  },
+  "schema_version": 1,
+  "selected_method": "E024C_text_code_patchcore",
+  "selected_submission": {
+    "distributed": false,
+    "reason": "Competition prediction artifact authenticated as provenance but not redistributed.",
+    "role": "selected_public_submission",
+    "sha256": "d6fc506e223b1759ada785bd52d27b213956fb553fa6ee427951e0258e4a79dc",
+    "size_bytes": 5550081,
+    "source_path": "outputs/submissions/E024C_text_code_patchcore_public_stub.csv"
+  },
+  "source_file_hashes": [
+    {
+      "path": "freuid_repro/__init__.py",
+      "sha256": "953576bf736bd18b931a4fec97b9a542db6f0441cb74cea7be184c9782b71b9d",
+      "size_bytes": 243
+    },
+    {
+      "path": "freuid_repro/constants.py",
+      "sha256": "edcc58870d6d3da1786cc712fab1f0228b81936145ce3ee06e99e6831e729b82",
+      "size_bytes": 1465
+    },
+    {
+      "path": "freuid_repro/e017_anchor.py",
+      "sha256": "2b8412b98c2da2cb7eb7b9ec29dc34a73b2befa2dc34aa8b435bac6b21e637ba",
+      "size_bytes": 3953
+    },
+    {
+      "path": "freuid_repro/e024c.py",
+      "sha256": "bfbbce66e42f9b3b446be49e23dbef931ef874c66d1079a80f700e57c65fa3c4",
+      "size_bytes": 955
+    },
+    {
+      "path": "freuid_repro/image_io.py",
+      "sha256": "4fe34969a37e6b8024240b43d60e7193b0569e07e9710ce66a4db7da36182394",
+      "size_bytes": 2696
+    },
+    {
+      "path": "freuid_repro/inference.py",
+      "sha256": "f54931469937d9c140af3ffe5a3354a4d5a44c211ad1b2c05667bec56399b397",
+      "size_bytes": 10275
+    },
+    {
+      "path": "freuid_repro/models.py",
+      "sha256": "8c898403e3c431b96b339c1f6ec2a8d25aab3e31dddc206b84abdcdb0eefe576",
+      "size_bytes": 1944
+    },
+    {
+      "path": "freuid_repro/patch_features.py",
+      "sha256": "d0e57b906e0daa0dd748fa389670195f3e6e434123a98ea68e6312aeebb99468",
+      "size_bytes": 1650
+    },
+    {
+      "path": "freuid_repro/patchcore.py",
+      "sha256": "7988a62bf15bc796ce6a2152e99abc6e3c2ef9b0598c07ffcff552f85417d63b",
+      "size_bytes": 6764
+    },
+    {
+      "path": "freuid_repro/preprocessing.py",
+      "sha256": "2f5f8fdd5cb12408e22d0516b505e5888464b767ef45ca9052e5ca974c52306b",
+      "size_bytes": 1625
+    },
+    {
+      "path": "freuid_repro/ranking.py",
+      "sha256": "cc87672178ee842f99f7f16115b031e4e9f94dc6bf8724ec52322d678bcef2c2",
+      "size_bytes": 1151
+    },
+    {
+      "path": "freuid_repro/validation.py",
+      "sha256": "0c06d696f848c916f7295ed4e56cad3b09bcec478fe3743952fa049a5fc5cb7a",
+      "size_bytes": 7721
+    },
+    {
+      "path": "prepare_submission.py",
+      "sha256": "4e8fd1859e6e90d0310a0abf8b0c1d8ea4ec8e8e240fb578fceee6940396747a",
+      "size_bytes": 2397
+    },
+    {
+      "path": "scripts/__init__.py",
+      "sha256": "0181c6ed4e2feea6063587139a701a47b3b5b70d1ecb82f7fa0cc19562841db1",
+      "size_bytes": 51
+    },
+    {
+      "path": "scripts/build_technical_report_pdf.py",
+      "sha256": "f9ddaad67b1a2bc5edf1cca40825c7073ae2dd26545553ce89f00b98101e1ed8",
+      "size_bytes": 40062
+    },
+    {
+      "path": "scripts/e017_tta_probe.py",
+      "sha256": "ad3ec87b8eb6057f81513a72f66276a11bffcc8e5de8bcb03b77f60db7289b75",
+      "size_bytes": 45350
+    },
+    {
+      "path": "scripts/e024b_fold1_diagnostic.py",
+      "sha256": "3d168760d5226b62e94053e2f32b14ae66f5fc0d59735b811b7d8adf968c3f29",
+      "size_bytes": 30366
+    },
+    {
+      "path": "scripts/e024c_public_inference.py",
+      "sha256": "dfb3a039028f211fbabbc67accf9ec592479f050b346b5f6c9b938ec05ae55df",
+      "size_bytes": 21105
+    },
+    {
+      "path": "scripts/e024c_text_code_only_patchcore.py",
+      "sha256": "9c21af7be117569b22f8a38673a19a2d3eebfee4c36ba3093097f24f110c2422",
+      "size_bytes": 14240
+    },
+    {
+      "path": "scripts/generalized_patchcore_memory_build.py",
+      "sha256": "698aa8cab613124b1cb1116a0e6f0aabf46c6705813f7f5016b91da916516967",
+      "size_bytes": 2483
+    },
+    {
+      "path": "scripts/generalized_patchcore_score_folds.py",
+      "sha256": "e8c653556fb17264135562c11e2df87654d5bcb323fcc156610a14e26fe1c673",
+      "size_bytes": 3420
+    },
+    {
+      "path": "scripts/generate_frozen_manifest.py",
+      "sha256": "c90b5607207d180b391e1d3359b83666cee58e841f94be6d1e1dc2f0db8ae3aa",
+      "size_bytes": 20281
+    },
+    {
+      "path": "scripts/merge_private_predictions.py",
+      "sha256": "fa8e59c8fa0aeb14f745f59729d4d9c8c12d3fc38fd290376d9d961a5fba3559",
+      "size_bytes": 10231
+    },
+    {
+      "path": "scripts/package_repro_assets.py",
+      "sha256": "0afc60e16b4d191e9a04932abcf55d233212823f8aacb7310fee688983ae22cb",
+      "size_bytes": 20049
+    },
+    {
+      "path": "scripts/reproduce_public_predictions.py",
+      "sha256": "0d8880dc0c615f8bafcfa68f73a5ca0f603e4465d9349e25486b0f73d5f38a3f",
+      "size_bytes": 10520
+    },
+    {
+      "path": "scripts/validate_submission.py",
+      "sha256": "28f57e2461d0ea8f2eaad80a66303dc74309008f233b73c6967b3cf96b9f70b0",
+      "size_bytes": 5541
+    },
+    {
+      "path": "scripts/verify_assets.py",
+      "sha256": "53b373a0586a397b3495e8c3f47ea5fcf71d089807a79046680f19886bf93a3b",
+      "size_bytes": 11193
+    },
+    {
+      "path": "scripts/verify_frozen_manifest.py",
+      "sha256": "fc6767b813e3241fc7c5b926e304174201a817bc54212a12b5e273954b13b108",
+      "size_bytes": 13366
+    },
+    {
+      "path": "scripts/verify_patchcore_reduction.py",
+      "sha256": "edd3622492e4b523a40953102899966568be31489bf8a3be74eb008a4cb01ba5",
+      "size_bytes": 20479
+    },
+    {
+      "path": "src/freuid/anomaly/__init__.py",
+      "sha256": "f618b8c6fbec5fa4d7f5d87ea9f02bd55e2a378e3cffe803a7d37420ff9740ca",
+      "size_bytes": 67
+    },
+    {
+      "path": "src/freuid/anomaly/patch_features.py",
+      "sha256": "8c43d18439a9e0f44c4ba77bc2b57ff97321f5d4465d98e146413787d12111db",
+      "size_bytes": 14431
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_categories.py",
+      "sha256": "210c26260b783d2d3bdb21f049891ec456708ab179c1a4872b35bc1c79842436",
+      "size_bytes": 5552
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_category_memory.py",
+      "sha256": "a2ecdef986395550c19cf4417f69e8df529f578dc728ad16a11d6d554b8b5b59",
+      "size_bytes": 5527
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_category_scoring.py",
+      "sha256": "463c4a550a570e71f19ba9520928475c0551e7534e3431b308898fa6c06a75ff",
+      "size_bytes": 5419
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_fusion.py",
+      "sha256": "4efc43245acd7572f1574dc2d778f2a8b4b6e9613a9c9c9f8843cf9da6aea202",
+      "size_bytes": 9446
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_memory.py",
+      "sha256": "aaa6402eb8dc96cf21e41d9530cb522de58ca7f657d31e9aa0fcd0cddca341ad",
+      "size_bytes": 4816
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_scoring.py",
+      "sha256": "3ff7da71afeefaa8c97cb31f44d59d5c52470cc8da41f6742868169ed7b231ba",
+      "size_bytes": 3975
+    },
+    {
+      "path": "src/freuid/embeddings/__init__.py",
+      "sha256": "50190a158510a4f485bdbe6a62ca86ee1b7ef7108acc29d5c8f441b66d73da7f",
+      "size_bytes": 54
+    },
+    {
+      "path": "src/freuid/embeddings/e005d_embeddings.py",
+      "sha256": "10f8d01c3395118e41b656ff88a6903dc0e5c2c6933f50f4ed04261374d23e77",
+      "size_bytes": 8162
+    },
+    {
+      "path": "src/freuid/embeddings/e014_probe.py",
+      "sha256": "debdca5c893069b79e14d72e02ca9ece0b977d88b1e5f71beb39ab6eeefb0022",
+      "size_bytes": 25251
+    },
+    {
+      "path": "src/freuid/fields/__init__.py",
+      "sha256": "28f644d0e6538201317cc62dd84b7d798ce3fe9608e73c4939586def8b510648",
+      "size_bytes": 150
+    },
+    {
+      "path": "src/freuid/fields/selective_anchor.py",
+      "sha256": "824a2afc43bd2f18b4ef6c3b110364335ad3098db47280e301f248d708cb6f15",
+      "size_bytes": 12118
+    },
+    {
+      "path": "src/freuid/pipeline.py",
+      "sha256": "09d8d8de4636ec0ceb7f3296ae1ecaa02a18e4033e76c1bb1861b800a2168e30",
+      "size_bytes": 103214
+    },
+    {
+      "path": "tests/test_offline_docker.py",
+      "sha256": "d236ecfda2b02b910b54b1c7c317fd1891f1fdc615de406b054c6eac656e6f64",
+      "size_bytes": 3168
+    },
+    {
+      "path": "tests/test_repro_assets.py",
+      "sha256": "2fdc3c0139f58ca7bc0c9feedf177828a85669aa635abf41b76abcf8a5e9560a",
+      "size_bytes": 10084
+    },
+    {
+      "path": "tests/test_repro_contract.py",
+      "sha256": "44e55c5bec1682615e060fe76befb088351bdcd610b8dd147f4f1c6ef7c2d112",
+      "size_bytes": 4790
+    },
+    {
+      "path": "tests/test_repro_inference.py",
+      "sha256": "1981303c37bca0090f00c37b7dfdc22181aed7f7bf714ab35d309023a232c816",
+      "size_bytes": 2987
+    },
+    {
+      "path": "tests/test_repro_merge.py",
+      "sha256": "7b91a0a97f5d4ae0db46b3aca0def1e5d82fa2c97564e14cd1c024acd424c802",
+      "size_bytes": 3962
+    },
+    {
+      "path": "tests/test_repro_ranking_patchcore.py",
+      "sha256": "591a83f6441544020d6bf7e1392641b4d5266abf72acd084c7901d7dde633351",
+      "size_bytes": 4950
+    }
+  ],
+  "utc_timestamp": "2026-07-12T23:22:54Z"
+}

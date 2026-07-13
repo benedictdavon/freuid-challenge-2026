@@ -1,0 +1,467 @@
+{
+  "schema_version": "1.0",
+  "manifest_kind": "local_original_asset_audit_with_package_cross_reference",
+  "manifest_status": "packaged_frozen_and_deep_verified_locally_public_parity_failed_not_published",
+  "decision": "blocked_prediction_parity_failure",
+  "audit_timestamp_local": "2026-07-13T01:25:52.3179701+08:00",
+  "audit_timestamp_utc": "2026-07-12T17:25:52.3339686Z",
+  "selected_method": "E024C_text_code_patchcore",
+  "score_direction": "higher_score_means_more_fraudulent",
+  "audited_git_head": "51c3595307cb1ab827c8934f5dbc77be55f786a3",
+  "warning": "This records original workstation provenance and cross-references the frozen verified package. MODEL_FREEZE_MANIFEST.json is authoritative for frozen shipped files. Local Docker checks passed, but complete-public prediction parity failed and the package must not be described as ready or published as compliant.",
+  "asset_totals": {
+    "e002_checkpoint_bytes": 408086090,
+    "e005d_checkpoint_bytes": 408109950,
+    "checkpoint_bytes": 816196040,
+    "full_original_memory_bytes": 5119917800,
+    "effective_config_bytes": 49345,
+    "calibration_bytes": 9629,
+    "original_core_bytes": 5936172814,
+    "text_code_memory_raw_tensor_bytes": 853299200,
+    "packaged_text_code_memory_serialized_bytes": 853313025,
+    "packaged_calibration_bytes": 1649,
+    "packaged_asset_bytes": 1669510714
+  },
+  "assets": [
+    {
+      "logical_name": "e002_fold0_best",
+      "role": "classification_checkpoint",
+      "fold": 0,
+      "source_path": "outputs/checkpoints/E002_effv2s_384_typegkf_pretrained/E002_effv2s_384_typegkf_pretrained_fold0_best.pt",
+      "packaged_path": "assets/checkpoints/e002/fold0_best.pt",
+      "bytes": 81617218,
+      "sha256": "6d7bd7081d6dfd642ba15fa39bd07bc827ad207e4d96985a40bc3a2cc766097b",
+      "origin": "Locally trained E002 EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint with model_state_dict/config/metrics/fold/epoch/model_metadata",
+      "expected_dtype": "model state tensors as stored; inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e002_fold1_best",
+      "role": "classification_checkpoint",
+      "fold": 1,
+      "source_path": "outputs/checkpoints/E002_effv2s_384_typegkf_pretrained/E002_effv2s_384_typegkf_pretrained_fold1_best.pt",
+      "packaged_path": "assets/checkpoints/e002/fold1_best.pt",
+      "bytes": 81617218,
+      "sha256": "5017351433cab146116b5fc82e4ad1b7409a8c824c21bfeaad0df3b482e01c2a",
+      "origin": "Locally trained E002 EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_dtype": "model state tensors as stored; inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e002_fold2_best",
+      "role": "classification_checkpoint",
+      "fold": 2,
+      "source_path": "outputs/checkpoints/E002_effv2s_384_typegkf_pretrained/E002_effv2s_384_typegkf_pretrained_fold2_best.pt",
+      "packaged_path": "assets/checkpoints/e002/fold2_best.pt",
+      "bytes": 81617218,
+      "sha256": "b9ca09f0975cd17ccc39a9a51f7e8cae60d8b4b8f9c55f0e70e2fe2ea54d6687",
+      "origin": "Locally trained E002 EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_dtype": "model state tensors as stored; inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e002_fold3_best",
+      "role": "classification_checkpoint",
+      "fold": 3,
+      "source_path": "outputs/checkpoints/E002_effv2s_384_typegkf_pretrained/E002_effv2s_384_typegkf_pretrained_fold3_best.pt",
+      "packaged_path": "assets/checkpoints/e002/fold3_best.pt",
+      "bytes": 81617218,
+      "sha256": "9a2470a2a6bb5d9c3e777657ce296e7b4035b828df06be057ccfb6e0d6651d9c",
+      "origin": "Locally trained E002 EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_dtype": "model state tensors as stored; inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e002_fold4_best",
+      "role": "classification_checkpoint",
+      "fold": 4,
+      "source_path": "outputs/checkpoints/E002_effv2s_384_typegkf_pretrained/E002_effv2s_384_typegkf_pretrained_fold4_best.pt",
+      "packaged_path": "assets/checkpoints/e002/fold4_best.pt",
+      "bytes": 81617218,
+      "sha256": "142abc85729fcd3cb0ac069671abd96bed77c0f3409e8e7eeffd04b230dc4cf7",
+      "origin": "Locally trained E002 EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_dtype": "model state tensors as stored; inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e005d_fold0_best",
+      "role": "classification_and_patch_checkpoint",
+      "fold": 0,
+      "source_path": "outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold0_best.pt",
+      "packaged_path": "assets/checkpoints/e005d/fold0_best.pt",
+      "bytes": 81621990,
+      "sha256": "00f5d24c11ee2a78afd4a965d45d7d13358d4279d260f037298bf31fc058cb77",
+      "origin": "Locally trained E005d EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint with model_state_dict/config/metrics/fold/epoch/model_metadata",
+      "expected_feature_shape": "[B,1280,12,12] before adaptive 8x8 pooling",
+      "expected_dtype": "model state tensors as stored; patch inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e005d_fold1_best",
+      "role": "classification_and_patch_checkpoint",
+      "fold": 1,
+      "source_path": "outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold1_best.pt",
+      "packaged_path": "assets/checkpoints/e005d/fold1_best.pt",
+      "bytes": 81621990,
+      "sha256": "d0324aa32babeee6f5765f1e524a5b659a56479849ab3d193cc54fa03c9c63d0",
+      "origin": "Locally trained E005d EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_feature_shape": "[B,1280,12,12] before adaptive 8x8 pooling",
+      "expected_dtype": "model state tensors as stored; patch inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e005d_fold2_best",
+      "role": "classification_and_patch_checkpoint",
+      "fold": 2,
+      "source_path": "outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold2_best.pt",
+      "packaged_path": "assets/checkpoints/e005d/fold2_best.pt",
+      "bytes": 81621990,
+      "sha256": "defa818149407591cb2f04a1aa8e1c3c6afc7f137f54e398767715f17478c682",
+      "origin": "Locally trained E005d EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_feature_shape": "[B,1280,12,12] before adaptive 8x8 pooling",
+      "expected_dtype": "model state tensors as stored; patch inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e005d_fold3_best",
+      "role": "classification_and_patch_checkpoint",
+      "fold": 3,
+      "source_path": "outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold3_best.pt",
+      "packaged_path": "assets/checkpoints/e005d/fold3_best.pt",
+      "bytes": 81621990,
+      "sha256": "ece0fc4ab83df6143174785a2acdaeea7102dd80ed7d6ff3f403e359fc0a3256",
+      "origin": "Locally trained E005d EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_feature_shape": "[B,1280,12,12] before adaptive 8x8 pooling",
+      "expected_dtype": "model state tensors as stored; patch inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e005d_fold4_best",
+      "role": "classification_and_patch_checkpoint",
+      "fold": 4,
+      "source_path": "outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold4_best.pt",
+      "packaged_path": "assets/checkpoints/e005d/fold4_best.pt",
+      "bytes": 81621990,
+      "sha256": "345277796f595aff4d4263c0b265fb222c34c00d1ee60e76072b168aa34952a0",
+      "origin": "Locally trained E005d EfficientNetV2-S from TorchVision ImageNet-1K V1 initialization",
+      "expected_format": "PyTorch checkpoint",
+      "expected_feature_shape": "[B,1280,12,12] before adaptive 8x8 pooling",
+      "expected_dtype": "model state tensors as stored; patch inference float32",
+      "redistribution_status": "unresolved",
+      "packaging_status": "packaged_hash_identical_deep_verified"
+    },
+    {
+      "logical_name": "e024b_fold0_full_category_memory",
+      "role": "original_full_category_memory",
+      "fold": 0,
+      "source_path": "outputs/anomaly/E024B_generalized_patchcore_e005d_features/fold0_category_memory_bank.pt",
+      "packaged_path": "assets/memories/fold0_text_code.pt",
+      "bytes": 1023983560,
+      "sha256": "f84889333f381d7eac8f01e354b490581385ebd91ba4af92ce4f38ea168791f2",
+      "origin": "Derived from fold-training genuine competition images using E005d fold0 features and seed 42",
+      "selected_tensor_shapes": {
+        "text_like": [16666, 1280],
+        "code_like": [16666, 1280]
+      },
+      "expected_dtype": "float32",
+      "redistribution_status": "unresolved_competition_derived_data",
+      "packaging_status": "text_code_subset_packaged_losslessly_and_deep_verified"
+    },
+    {
+      "logical_name": "e024b_fold1_full_category_memory",
+      "role": "original_full_category_memory",
+      "fold": 1,
+      "source_path": "outputs/anomaly/E024B_generalized_patchcore_e005d_features/fold1_category_memory_bank.pt",
+      "packaged_path": "assets/memories/fold1_text_code.pt",
+      "bytes": 1023983560,
+      "sha256": "3d0d6d8ecf684eabdbbba3f9f4547b839e57b315853ac682cef60c8b22d5d6a0",
+      "origin": "Derived from fold-training genuine competition images using E005d fold1 features and seed 42",
+      "selected_tensor_shapes": {
+        "text_like": [16666, 1280],
+        "code_like": [16666, 1280]
+      },
+      "expected_dtype": "float32",
+      "redistribution_status": "unresolved_competition_derived_data",
+      "packaging_status": "text_code_subset_packaged_losslessly_and_deep_verified"
+    },
+    {
+      "logical_name": "e024b_fold2_full_category_memory",
+      "role": "original_full_category_memory",
+      "fold": 2,
+      "source_path": "outputs/anomaly/E024B_generalized_patchcore_e005d_features/fold2_category_memory_bank.pt",
+      "packaged_path": "assets/memories/fold2_text_code.pt",
+      "bytes": 1023983560,
+      "sha256": "890b8e56b3b91e8fc2e99bd3325cbf0d1a017f49fcf8e4377e9f3357c6c66648",
+      "origin": "Derived from fold-training genuine competition images using E005d fold2 features and seed 42",
+      "selected_tensor_shapes": {
+        "text_like": [16666, 1280],
+        "code_like": [16666, 1280]
+      },
+      "expected_dtype": "float32",
+      "redistribution_status": "unresolved_competition_derived_data",
+      "packaging_status": "text_code_subset_packaged_losslessly_and_deep_verified"
+    },
+    {
+      "logical_name": "e024b_fold3_full_category_memory",
+      "role": "original_full_category_memory",
+      "fold": 3,
+      "source_path": "outputs/anomaly/E024B_generalized_patchcore_e005d_features/fold3_category_memory_bank.pt",
+      "packaged_path": "assets/memories/fold3_text_code.pt",
+      "bytes": 1023983560,
+      "sha256": "1d3842a383cc103cf53c236f8fab0fb4dc5b006bf10d92ebda458f09e9a7abbe",
+      "origin": "Derived from fold-training genuine competition images using E005d fold3 features and seed 42",
+      "selected_tensor_shapes": {
+        "text_like": [16666, 1280],
+        "code_like": [16666, 1280]
+      },
+      "expected_dtype": "float32",
+      "redistribution_status": "unresolved_competition_derived_data",
+      "packaging_status": "text_code_subset_packaged_losslessly_and_deep_verified"
+    },
+    {
+      "logical_name": "e024b_fold4_full_category_memory",
+      "role": "original_full_category_memory",
+      "fold": 4,
+      "source_path": "outputs/anomaly/E024B_generalized_patchcore_e005d_features/fold4_category_memory_bank.pt",
+      "packaged_path": "assets/memories/fold4_text_code.pt",
+      "bytes": 1023983560,
+      "sha256": "b1f5c1e9ea088017b912267198453bf2ac7e56aca309a59450b903dfb1999ff0",
+      "origin": "Derived from fold-training genuine competition images using E005d fold4 features and seed 42",
+      "selected_tensor_shapes": {
+        "text_like": [16666, 1280],
+        "code_like": [16666, 1280]
+      },
+      "expected_dtype": "float32",
+      "redistribution_status": "unresolved_competition_derived_data",
+      "packaging_status": "text_code_subset_packaged_losslessly_and_deep_verified"
+    },
+    {
+      "logical_name": "e002_effective_configs_folds0_to4",
+      "role": "configuration_evidence",
+      "folds": [0, 1, 2, 3, 4],
+      "source_path_pattern": "outputs/runs/E002_effv2s_384_typegkf_pretrained/fold{fold}/effective_config.yaml",
+      "member_bytes": [3927, 3927, 3927, 3927, 3927],
+      "member_sha256": [
+        "25f7e9ba3b8b330d6a91c9330567050d37a966c3b1d6fa6ce0af2d704c3a1edd",
+        "25f7e9ba3b8b330d6a91c9330567050d37a966c3b1d6fa6ce0af2d704c3a1edd",
+        "25f7e9ba3b8b330d6a91c9330567050d37a966c3b1d6fa6ce0af2d704c3a1edd",
+        "25f7e9ba3b8b330d6a91c9330567050d37a966c3b1d6fa6ce0af2d704c3a1edd",
+        "25f7e9ba3b8b330d6a91c9330567050d37a966c3b1d6fa6ce0af2d704c3a1edd"
+      ],
+      "packaging_status": "source_audit_evidence_not_required_at_runtime; canonical frozen config is configs/efficientnetv2s_384_full_image.yaml"
+    },
+    {
+      "logical_name": "e005d_effective_configs_folds0_to4",
+      "role": "configuration_evidence",
+      "folds": [0, 1, 2, 3, 4],
+      "source_path_pattern": "outputs/runs/E005d_effv2s_384_e002_safe_aug_lr1e4/fold{fold}/effective_config.yaml",
+      "member_bytes": [5942, 5942, 5942, 5942, 5942],
+      "member_sha256": [
+        "34797d7298b737aa3baa3c54c22ed3d680572d98ea1b99a6a8fc579147726be4",
+        "34797d7298b737aa3baa3c54c22ed3d680572d98ea1b99a6a8fc579147726be4",
+        "34797d7298b737aa3baa3c54c22ed3d680572d98ea1b99a6a8fc579147726be4",
+        "34797d7298b737aa3baa3c54c22ed3d680572d98ea1b99a6a8fc579147726be4",
+        "34797d7298b737aa3baa3c54c22ed3d680572d98ea1b99a6a8fc579147726be4"
+      ],
+      "packaging_status": "source_audit_evidence_not_required_at_runtime; canonical frozen config is configs/efficientnetv2s_384_safe_aug_lr1e4.yaml"
+    },
+    {
+      "logical_name": "e017_tta_platt_parameters",
+      "role": "normalization_and_calibration",
+      "source_path": "reports/E017_tta_probe/tta_params.json",
+      "packaged_path": "assets/calibration/e017_tta_calibration.json",
+      "bytes": 9629,
+      "sha256": "8edb94c6e961370eab7cda6810a6e548108698c8bbcf38dc26396c4e227e0dd7",
+      "origin": "Fold-specific Platt parameters and selected original/center-crop TTA metadata",
+      "expected_dtype": "JSON decimal numbers applied as float64 by the historical scorer",
+      "packaging_status": "selected calibration fields packaged and schema/hash verified"
+    }
+  ],
+  "source_audit": [
+    {
+      "path": "scripts/e024c_public_inference.py",
+      "bytes": 21105,
+      "sha256": "dfb3a039028f211fbabbc67accf9ec592479f050b346b5f6c9b938ec05ae55df"
+    },
+    {
+      "path": "scripts/e024c_text_code_only_patchcore.py",
+      "bytes": 14240,
+      "sha256": "9c21af7be117569b22f8a38673a19a2d3eebfee4c36ba3093097f24f110c2422"
+    },
+    {
+      "path": "scripts/e017_tta_probe.py",
+      "bytes": 45350,
+      "sha256": "ad3ec87b8eb6057f81513a72f66276a11bffcc8e5de8bcb03b77f60db7289b75"
+    },
+    {
+      "path": "src/freuid/anomaly/patch_features.py",
+      "bytes": 14431,
+      "sha256": "8c43d18439a9e0f44c4ba77bc2b57ff97321f5d4465d98e146413787d12111db"
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_category_memory.py",
+      "bytes": 5527,
+      "sha256": "a2ecdef986395550c19cf4417f69e8df529f578dc728ad16a11d6d554b8b5b59"
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_category_scoring.py",
+      "bytes": 5419,
+      "sha256": "463c4a550a570e71f19ba9520928475c0551e7534e3431b308898fa6c06a75ff"
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_categories.py",
+      "bytes": 5552,
+      "sha256": "210c26260b783d2d3bdb21f049891ec456708ab179c1a4872b35bc1c79842436"
+    },
+    {
+      "path": "src/freuid/anomaly/patchcore_fusion.py",
+      "bytes": 9446,
+      "sha256": "4efc43245acd7572f1574dc2d778f2a8b4b6e9613a9c9c9f8843cf9da6aea202"
+    },
+    {
+      "path": "src/freuid/embeddings/e005d_embeddings.py",
+      "bytes": 8162,
+      "sha256": "10f8d01c3395118e41b656ff88a6903dc0e5c2c6933f50f4ed04261374d23e77"
+    },
+    {
+      "path": "src/freuid/pipeline.py",
+      "bytes": 103214,
+      "sha256": "09d8d8de4636ec0ceb7f3296ae1ecaa02a18e4033e76c1bb1861b800a2168e30"
+    }
+  ],
+  "reference_artifacts": [
+    {
+      "logical_name": "e017_public_anchor",
+      "path": "outputs/predictions/E017_tta_probe/E002_original_E005d_tta_center_crop_0p95_public_predictions.csv",
+      "bytes": 423741,
+      "sha256": "7e9cd8b85b8147deaa08d8475a6aad7a9e93202c5e1d4c91160312a13b59ee7d",
+      "rows": 7821
+    },
+    {
+      "logical_name": "e024c_public_fold_components_and_ranks",
+      "path": "outputs/predictions/E024C_text_code_only_patchcore/public_text_code_patchcore_ranks.csv",
+      "bytes": 1905080,
+      "sha256": "02b2520bee13d99619581b9d4660ff12b96c071c066d1a315762f918f41a289a",
+      "rows": 7821
+    },
+    {
+      "logical_name": "e024c_selected_public_predictions",
+      "path": "outputs/predictions/E024C_text_code_only_patchcore/E024C_text_code_patchcore_public_predictions.csv",
+      "bytes": 717567,
+      "sha256": "53e8d24f0d7c89a4ce32c7d9223993143cf1221e9b909bc10c4fa58c2323b535",
+      "rows": 7821
+    },
+    {
+      "logical_name": "e024c_selected_public_stub",
+      "path": "outputs/submissions/E024C_text_code_patchcore_public_stub.csv",
+      "bytes": 5550081,
+      "sha256": "d6fc506e223b1759ada785bd52d27b213956fb553fa6ee427951e0258e4a79dc",
+      "rows": 142818,
+      "warning": "Contains 134997 zero placeholders and is not a final private submission."
+    },
+    {
+      "logical_name": "e024c_public_summary",
+      "path": "reports/E024C_text_code_only_patchcore/public_inference_summary.json",
+      "bytes": 7136,
+      "sha256": "89a4b1a2a291c519d678273f944ee773260a6430d9f3bd81d940cc9693fa988e"
+    }
+  ],
+  "verified_package_snapshot": {
+    "status": "generated_and_deep_verified_locally",
+    "manifest_path": "assets/manifest.json",
+    "asset_count": 16,
+    "total_serialized_bytes": 1669510714,
+    "checkpoint_count": 10,
+    "checkpoint_bytes": 816196040,
+    "memory_count": 5,
+    "memory_serialized_bytes": 853313025,
+    "calibration_count": 1,
+    "calibration_bytes": 1649,
+    "operation": "Copy only text_like and code_like tensors from each original memory without numerical transformation.",
+    "per_fold_selected_tensor_bytes": 170659840,
+    "all_folds_selected_tensor_bytes": 853299200,
+    "memory_assets": [
+      {
+        "fold": 0,
+        "path": "assets/memories/fold0_text_code.pt",
+        "bytes": 170662605,
+        "sha256": "9857f4816fc98de5b05a07a84ec8c9a05f5e2f6a8c9031dbeccf1e13963225c2"
+      },
+      {
+        "fold": 1,
+        "path": "assets/memories/fold1_text_code.pt",
+        "bytes": 170662605,
+        "sha256": "ac760cf247081240cc9d3fd11f71b6c0a656ab47694c7d8338f5174d28987ec6"
+      },
+      {
+        "fold": 2,
+        "path": "assets/memories/fold2_text_code.pt",
+        "bytes": 170662605,
+        "sha256": "1769f12fcb249233c130493cc4a04218f253de192d7c744ddf203f4bf1e62698"
+      },
+      {
+        "fold": 3,
+        "path": "assets/memories/fold3_text_code.pt",
+        "bytes": 170662605,
+        "sha256": "48aab9ef40ec58859d126504ea1523bd81802e4a7ad37d7a96b6a572f27a2f7b"
+      },
+      {
+        "fold": 4,
+        "path": "assets/memories/fold4_text_code.pt",
+        "bytes": 170662605,
+        "sha256": "d1ee87eaede20e996ca1044523b2e8ce088da88c8c2c05dab10029180180eea5"
+      }
+    ],
+    "calibration_asset": {
+      "path": "assets/calibration/e017_tta_calibration.json",
+      "bytes": 1649,
+      "sha256": "ac403db4452cc6f3ad4569d78a7be793cf8deddbe4697d76e5ebb24567555763",
+      "source_path": "reports/E017_tta_probe/tta_params.json",
+      "source_sha256": "8edb94c6e961370eab7cda6810a6e548108698c8bbcf38dc26396c4e227e0dd7"
+    },
+    "deep_verification": "All 16 hashes and schemas verified; text_like/code_like torch.equal round-trip passed for every fold.",
+    "publication_status": "local_only_not_publicly_distributed",
+    "prohibited_changes": [
+      "quantization",
+      "pruning",
+      "subsampling",
+      "reordering",
+      "dtype conversion"
+    ]
+  },
+  "git_lfs_audit": {
+    "gitattributes_present": true,
+    "lfs_tracked_asset_count": 15,
+    "lfs_patterns": [
+      "assets/checkpoints/**/*.pt",
+      "assets/memories/**/*.pt"
+    ],
+    "local_object_verification": "git lfs pull and git lfs fsck passed in a fresh clone",
+    "uploaded_object_verification": "not_verified_no_push_performed",
+    "publication_conclusion": "All required .pt files are valid local LFS objects; public upload and anonymous retrieval remain unverified."
+  },
+  "required_next_checks": [
+    "Do not alter frozen scoring behavior to chase the failed historical public artifact.",
+    "Resolve checkpoint and competition-derived memory redistribution permission.",
+    "Publish only after selecting a compliant remediation path and verifying anonymous LFS retrieval.",
+    "If allowed by the execution environment, perform a second complete-public Docker run to establish byte determinism."
+  ]
+}

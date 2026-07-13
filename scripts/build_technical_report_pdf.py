@@ -231,7 +231,7 @@ def _styles() -> dict[str, ParagraphStyle]:
             borderWidth=1,
             borderPadding=(8, 9, 8, 9),
             backColor=PALE,
-            spaceBefore=2 * mm,
+            spaceBefore=3 * mm,
             spaceAfter=3 * mm,
         ),
         "formula": ParagraphStyle(
@@ -386,8 +386,11 @@ def build_story() -> list:
             Spacer(1, 9 * mm),
             P(
                 "<b>Reproducibility status.</b> This report fixes the selected scoring behavior and records audited local evidence. "
-                "It claims no private-test result. Public repository visibility, public distribution permission for derived assets, "
-                "clean-clone verification, and full public Docker parity remain release gates tracked separately in the repository.",
+                "The behavior/input freeze is commit <font name='" + MONO + "'>51c3595307cb1ab827c8934f5dbc77be55f786a3</font>. "
+                "Asset, clean-clone, offline CPU Docker, and synthetic determinism checks passed. The 7,821-image run failed frozen "
+                "prediction parity: maximum absolute difference 0.023724760749184504 and unequal ranks. The primary decision is "
+                "<b>blocked_prediction_parity_failure</b>. The remote is private and asset redistribution permission remains "
+                "unresolved. No tag was created, no commit was pushed, and no private-test result is claimed.",
                 s["callout"],
             ),
             Spacer(1, 6 * mm),
@@ -398,7 +401,7 @@ def build_story() -> list:
                     ["Anchor", "E017: calibrated E002 original + E005d original/crop95"],
                     ["Correction", "Genuine-only text/code PatchCore, cohort-ranked"],
                     ["Final blend", "0.95 anchor + 0.05 mean fold rank"],
-                    ["Runtime contract", "Flat /data -> /submissions/submission.csv; CPU; no network"],
+                    ["Runtime contract", "Flat /data -> /submissions/submission.csv; CPU-only image; no network"],
                 ],
                 [42 * mm, 126 * mm],
                 s,
@@ -630,6 +633,14 @@ def build_story() -> list:
             s["callout"],
         )
     )
+    story.append(
+        P(
+            "The release image is intentionally CPU-only: it installs CPU PyTorch/TorchVision wheels, so attaching a GPU does not "
+            "enable CUDA. A separately provisioned host CUDA environment is used only for numerical comparison and does not change "
+            "the organizer runtime or its public-parity tolerance.",
+            s["body"],
+        )
+    )
 
     story.extend(section("5. Results", s))
     story.append(subsection("5.1 Nested out-of-fold evaluation", s))
@@ -688,7 +699,21 @@ def build_story() -> list:
             s["body"],
         )
     )
-    story.append(subsection("5.3 Alternatives not selected", s))
+    story.append(subsection("5.3 Full public Docker parity", s))
+    story.append(
+        P(
+            "The strengthened CPU-only container completed all 7,821 public images in 18,553.3 s and wrote a valid 417,446-byte "
+            "CSV, SHA-256 <font name='" + MONO + "'>8b780c8c0f392ea61335d7eedbc2c613b3680051ddf4cdb7e00db4c617814dd5</font>. "
+            "It had no missing, extra, or duplicate IDs and score range 0.007086813593513963 to 0.9965392172426376. Against the "
+            "frozen reference, absolute differences had maximum 0.023724760749184504, mean 0.0006974270955201064, median "
+            "0.00007176544859732736, p95 0.00381341092828702, and p99 0.010537807392626677. Pearson was 0.9999906160703589 and "
+            "Spearman 0.9986281433169278, but ranks were unequal; 7,739 rows exceeded 1e-6 and 6,892 exceeded 1e-5. This fails the "
+            "declared maximum tolerance. A second full-run launch was denied by the execution approval gate, so full-public byte "
+            "identity is not established; synthetic byte identity is separate evidence.",
+            s["callout"],
+        )
+    )
+    story.append(subsection("5.4 Alternatives not selected", s))
     story.append(
         P(
             "The repository evaluated broader category memories, multi-scale text/code variants, fraud prototypes, selective gates, "
@@ -733,6 +758,15 @@ def build_story() -> list:
         ["E017 calibration", "1,649", "ac403db4452cc6f3ad4569d78a7be793cf8deddbe4697d76e5ebb24567555763"],
     ]
     story.append(report_table(memory_rows, [31 * mm, 23 * mm, 114 * mm], s, numeric_columns={1}, tiny_hash_column=2))
+    story.append(
+        P(
+            "The model-freeze manifest pins behavior/input commit "
+            "<font name='" + MONO + "'>51c3595307cb1ab827c8934f5dbc77be55f786a3</font>, records 74 files and 70 grouped "
+            "references totaling 1,671,134,381 verified bytes, and has SHA-256 "
+            "<font name='" + MONO + "'>b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01</font>.",
+            s["body"],
+        )
+    )
     story.append(subsection("6.2 Environment and Docker image", s))
     story.append(
         report_table(
@@ -741,9 +775,9 @@ def build_story() -> list:
                 ["Base", "python:3.10.18-slim-bookworm; linux/amd64 manifest sha256:b4d66d07136c546f1765eae2bfcce9a64fa95f37c717c02bedd06d0476d1dbbd"],
                 ["Python stack", "Python 3.10.18; torch 2.5.1+cpu; torchvision 0.20.1+cpu"],
                 ["Numerics/I/O", "NumPy 2.0.1; pandas 2.3.2; Pillow 10.4.0"],
-                ["Runtime user", "Non-root; assets and source are read-only image layers"],
+                ["Runtime user", "Root, for arbitrary bind-mount ownership compatibility"],
                 ["Network", "No runtime download or network dependency"],
-                ["Writable paths", "Only /submissions; HOME, TMP and framework caches redirected there"],
+                ["Writes", "Entrypoint confined to /submissions; --read-only protects the root filesystem"],
             ],
             [38 * mm, 130 * mm],
             s,
@@ -751,9 +785,13 @@ def build_story() -> list:
     )
     story.append(
         P(
-            "The dependency lock includes transitive hashes. Image ID, compressed image size, startup time, peak resident memory, "
-            "and full-public Docker runtime are empirical build/run outputs and are recorded in reproducibility/DOCKER_VERIFICATION.md "
-            "rather than estimated here. The official page states no time or memory limit, so this report invents none.",
+            "The runtime lock pins 17 direct and transitive packages with hashes. The pinned base index digest is "
+            "<font name='" + MONO + "'>sha256:445b9efb2c047a7ccdb30d293fd6b1aa0f62a55062dc2b69051df91e10848749</font>; "
+            "the table's linux/amd64 digest is its platform manifest. The final development image is "
+            "<font name='" + MONO + "'>sha256:75e42030a1bfb7d6cd289048330ff01108e8c7294c6b9b3b8e51ef03e3b48b2f</font> "
+            "(1,646,740,868 bytes; 9 min 03 s build). A clean-clone build from the frozen commit produced "
+            "<font name='" + MONO + "'>sha256:eca5c4d4b69a4b4ab6cdc7ce332092582a0501524e66d15e933cc35cd3a1a1ce</font> "
+            "(1,646,740,776 bytes; 2 min 34 s, 23 percent cached). The official page states no time or memory limit, so none is invented.",
             s["body"],
         )
     )
@@ -762,13 +800,32 @@ def build_story() -> list:
         P(
             "Historical training and public inference ran on an AMD Ryzen 9 6900HS (8 cores, 16 threads), 31.24 GiB RAM, and an "
             "NVIDIA GeForce RTX 3070 Ti Laptop GPU with 8,192 MiB. A historical E024C feature run recorded about 1.9201 GiB peak "
-            "GPU allocation. The organizer command does not request a GPU, so the packaged image uses CPU wheels and must complete "
-            "on CPU. Optional CUDA comparisons, when available outside this CPU image, are parity measurements only and do not alter "
-            "the scoring definition.",
+            "GPU allocation. The CPU-only image had 1.051886 s no-op startup. Its seven-image strengthened run used at most 984,384 "
+            "KiB resident memory and took 26.600 s externally (22.9 s internally; 33.5 s under later contention). The full-public "
+            "entry point took 18,553.3 s. Monitoring observed sampled peaks of 801.03 percent CPU and 1,020 MiB memory, but sampling "
+            "ended after approximately 47 minutes, so these are not whole-run maxima. In the seven-image host comparison, CPU versus CUDA had "
+            "maximum difference 0.002063014414263209, mean difference 0.0006037420579539297, Pearson 0.99863166, Spearman 1.0, and "
+            "identical ranks. Docker CPU versus host CPU had maximum difference 2.974783043230289e-7, mean 8.088688730716648e-8, "
+            "and identical ranks.",
             s["body"],
         )
     )
-    story.append(subsection("6.4 Reproduction commands", s))
+    story.append(subsection("6.4 Completed verification", s))
+    story.append(
+        P(
+            "Repository tests reported 278 passed, 2 skipped, and one warning; the latest focused suite reported 35 passed; the "
+            "clean clone reported 35 passed; and the offline Docker suite reported 2 passed. Deep assets, the frozen manifest, Git "
+            "LFS integrity, and source compilation passed. Two independent synthetic Docker runs produced the same 192-byte CSV, "
+            "SHA-256 <font name='" + MONO + "'>1b9952abd98d778c263eb76558adc82d65a7ffb8ddae9580500d71d0a1ab39c5</font>. "
+            "Batch size 1 versus standard differed by at most 1.9037545317956983e-8 (mean 9.802549256437182e-9). Empty and corrupt "
+            "inputs failed closed without a CSV, and an attempted output at <font name='" + MONO + "'>/app/escape.csv</font> failed "
+            "the /submissions confinement check. The clean-clone image reproduced the same synthetic bytes. The complete public "
+            "run was structurally valid but failed frozen-score and rank parity; full-public repeated-run byte identity remains "
+            "unestablished because the second launch was denied.",
+            s["body"],
+        )
+    )
+    story.append(subsection("6.5 Reproduction commands", s))
     story.append(
         Preformatted(
             "python scripts/verify_assets.py\n"
@@ -788,8 +845,9 @@ def build_story() -> list:
         P(
             "For public parity, mount exactly the complete 7,821-image public cohort, join the generated CSV to the frozen reference "
             "by ID, and require a maximum absolute score difference of at most 1e-6. The tolerance must not be silently relaxed. "
-            "Two independent runs must also be byte-identical. The clean-clone and current live parity outcomes are reported in the "
-            "repository verification records.",
+            "The completed run exceeded that maximum and changed ranks, so the parity gate failed. Two independent full public runs "
+            "must also be byte-identical, but a second launch was denied by the execution approval gate and no second output exists. "
+            "Synthetic repeated-run identity does not substitute for either failed or unestablished public gate.",
             s["body"],
         )
     )
@@ -806,11 +864,12 @@ def build_story() -> list:
     )
     story.append(
         P(
-            "At report generation, the configured Git remote is private and the audited baseline commit predates the complete E024C "
-            "package. A public immutable commit and public immutable asset delivery are mandatory organizer requirements. Accordingly, "
-            "local reproducibility evidence does not justify a reproducibility-ready claim. The release decision remains "
-            "<b>blocked_git_publication_issue</b> unless a later verification record documents a different, more direct mandatory "
-            "failure. No Git visibility change, Kaggle submission, or discussion post is performed by this package.",
+            "At report generation, the configured Git remote remains private. The local E024C behavior/input commit is independently "
+            "reproducible, but it has not been pushed and no immutable freeze tag exists. Public immutable asset delivery also depends "
+            "on unresolved redistribution permission for the checkpoints and genuine-derived memories. More directly, the completed "
+            "full public run fails the frozen-score tolerance and rank equality. The primary decision is therefore "
+            "<b>blocked_prediction_parity_failure</b>; private Git visibility and redistribution rights remain additional blockers. "
+            "No Git visibility change, Kaggle submission, or discussion post is performed.",
             s["callout"],
         )
     )
@@ -821,8 +880,10 @@ def build_story() -> list:
             "E024C improves nested OOF FREUID error over E017 while preserving the calibrated classifier anchor at 95 percent weight. "
             "Its additional signal is deliberately constrained to fold-local genuine text/code memories and deterministic full-cohort "
             "ranks. The score direction, preprocessing, calibration, feature hook, memory distance, tie handling, fold averaging, and "
-            "final blend are fixed in this report. A compliant release additionally requires a public frozen commit, public asset "
-            "availability with permission, and successful clean-clone offline Docker parity; no private-test performance is claimed.",
+            "final blend are fixed in this report. Local asset, clean-clone, offline Docker, test, confinement, and synthetic "
+            "determinism gates passed, but full public prediction parity failed. A public frozen commit and tag and public asset "
+            "availability with permission also remain unresolved. This report does not make a reproducibility-ready or private-test "
+            "performance claim.",
             s["body"],
         )
     )

@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{url}
+
+\hypersetup{hidelinks}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\sloppy
+
+\title{FREUID Challenge 2026: Calibrated EfficientNetV2-S\\
+with Genuine Text/Code Patch Memories}
+\author{Davon Martono and collaborators}
+\date{July 13, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{
+\textbf{Reproducibility status.}
+This report source documents the selected method and audited local evidence.
+The behavior/input freeze is commit
+\texttt{51c3595307cb1ab827c8934f5dbc77be55f786a3}. Asset verification,
+clean-clone verification, offline CPU Docker checks, and synthetic determinism
+checks passed. The complete 7,821-image CPU Docker run failed the frozen-score
+parity gate: maximum absolute difference 0.023724760749184504 and unequal
+ranks. The primary decision is
+\texttt{blocked\_prediction\_parity\_failure}. Public repository visibility
+and permission to distribute the derived assets also remain unresolved. No tag
+was created, no commit was pushed, and no private-test result is claimed.
+}}
+\end{center}
+
+\begin{abstract}
+We describe the selected FREUID Challenge 2026 system,
+\texttt{E024C\_text\_code\_patchcore}. It combines a calibrated five-fold
+EfficientNetV2-S classification anchor with a small fold-local anomaly
+correction derived from genuine text-like and code-like image regions. The
+classification anchor uses E002 original-view predictions and E005d
+original/center-crop predictions. The correction uses nearest cosine distances
+between E005d final-layer patches and genuine-only memories, followed by
+cohort-level average ranks. Nested out-of-fold evaluation on 69,352 training
+examples produced FREUID error 0.03281090682004606, AuDET
+0.0070753891307253685, and APCER 0.057246055814904384 at approximately one
+percent BPCER. The available 7,821-image public set was unlabeled, so we report
+only its score distribution and the recorded Kaggle public score. We also
+specify the no-network filesystem contract and disclose all current
+reproducibility evidence and remaining release gaps.
+\end{abstract}
+
+\section{Introduction}
+
+The FREUID Challenge studies fraud detection in document images. A system emits
+one real-valued score per image, where a larger value denotes stronger evidence
+of fraud. The organizer requires open source at a frozen public commit, a
+technical report, and a Docker image that reads a flat read-only directory and
+writes a submission CSV without network access \cite{freuid2026}.
+
+Our selected method retains a strong calibrated classification ensemble and
+adds only a 0.05-weight localized anomaly component. The design was selected
+from repository experiments before this packaging audit. This report does not
+introduce a new architecture or change a model weight.
+
+\section{Problem and Data}
+
+The audited training metadata contain 69,352 images: 29,347 fraudulent and
+40,005 genuine. Validation uses five fixed leave-one-type-out folds. Every OOF
+row is scored only by the model and memory associated with its held-out fold.
+The available public-test directory contains 7,821 unlabeled images.
+
+No competition image or label is redistributed. The only external training
+resource in the selected model lineage is the ImageNet-1K initialization
+distributed through TorchVision for EfficientNetV2-S
+\cite{imagenet,efficientnetv2,torchvision}. E002 and E005d were then trained on
+the competition training set. Other external experimental resources, including
+Sunlight/CueNet and SAM-family probes, are not used by E024C.
+
+\section{Method}
+
+\subsection{E002 and E005d classifiers}
+
+E002 and E005d use the TorchVision EfficientNetV2-S architecture. The input is
+decoded with Pillow, converted to RGB, resized directly to \(384 \times 384\)
+with bilinear interpolation, and normalized by ImageNet channel statistics:
+\[
+\mu=(0.485,0.456,0.406), \qquad
+\sigma=(0.229,0.224,0.225).
+\]
+Each fold checkpoint emits one fraud logit. E005d uses the E002-safe training
+recipe with learning rate \(10^{-4}\). This report treats the saved best
+checkpoints as immutable inputs.
+
+\subsection{E017 calibrated TTA anchor}
+
+Let \(P^{002}_f\) and \(P^{005d}_f\) denote the stored fold-specific Platt
+transformations \cite{platt}. For image \(i\), the E005d TTA value averages its
+original prediction and a center crop retaining 0.95 of both image dimensions.
+Crop dimensions are rounded, offsets are integer-centered, and the result is
+resized and normalized exactly as above. The fold anchor is
+\begin{align}
+A_f(i) = \frac{1}{2}\Big[
+P^{002}_f\big(s^{002,\mathrm{orig}}_f(i)\big)
+{}+{}
+ P^{005d}_f\big(&\tfrac{1}{2}[
+s^{005d,\mathrm{orig}}_f(i) \nonumber\\
+&+s^{005d,\mathrm{crop95}}_f(i)]
+\big)\Big].
+\end{align}
+For an unlabeled inference cohort, E017 averages \(A_f(i)\) across folds
+\(f=0,\ldots,4\). The calibration constants are frozen in the audited E017 JSON
+asset. Letterbox and horizontal-flip probes are not part of the selected
+anchor.
+
+\subsection{Genuine text/code patch memories}
+
+The E005d feature hook is \texttt{model.features}, before global average
+pooling. At 384 pixels it returns
+\([B,1280,12,12]\). Adaptive average pooling produces an \(8 \times 8\) grid,
+or 64 float32 patches of dimension 1,280 per image.
+
+The deterministic \texttt{position\_grid\_v1} mapping identifies
+\texttt{text\_like} and \texttt{code\_like} positions. For each fold and each
+category, a \([16666,1280]\) float32 memory was constructed only from genuine
+images in that fold's training partition, using seed 42. No held-out image or
+fraud label enters these memories.
+
+For normalized query patch \(q\) and normalized memory rows \(m\), with
+L2-normalization epsilon \(10^{-12}\), the nearest cosine distance is
+\[
+d(q)=1-\max_m(q^\top m).
+\]
+For category \(c\), let \(D_{f,c}(i)\) be all query-patch distances. The
+historical top5 name refers to the mean of the largest five percent, not a
+fixed five patches:
+\[
+k_c=\max(1,\lceil 0.05 |D_{f,c}(i)| \rceil), \qquad
+S_{f,c}(i)=\operatorname{mean}(\operatorname{largest}_{k_c}D_{f,c}(i)).
+\]
+The fold patch component is
+\[
+S_f(i)=\max(S_{f,\mathrm{text}}(i),S_{f,\mathrm{code}}(i)).
+\]
+This is a repository-specific category-memory scorer related to patch-memory
+anomaly detection \cite{patchcore}.
+
+\subsection{Cohort ranks and final score}
+
+For a cohort of \(n\) images, each fold component is ranked with pandas average
+tie handling \cite{pandas}:
+\[
+R_f(i)=\frac{\operatorname{rank}_{\mathrm{average}}(S_f(i))-1}{n-1}.
+\]
+Ranks are computed over the complete cohort after all component scores exist.
+They must not be computed independently within batches. The correction is
+\[
+R(i)=\frac{1}{5}\sum_{f=0}^{4}R_f(i).
+\]
+The selected score is exactly
+\[
+\boxed{
+\operatorname{E024C}(i)=0.95\,\operatorname{E017}(i)+0.05\,R(i)
+}
+\]
+with no post-blend clipping. Higher values mean more fraudulent.
+
+\section{Evaluation}
+
+The primary repository evaluator reports FREUID error, AuDET, and APCER at a
+BPCER operating point of approximately one percent, following the official
+challenge metric contract \cite{freuid2026}. Lower is better for these three
+error measures. AUC is reported only as a secondary ranking diagnostic.
+
+The nested OOF result and its anchor comparison are:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Metric & E017 anchor & E024C selected \\
+\midrule
+FREUID error & 0.03410138654934791 & 0.03281090682004606 \\
+AuDET & not recorded here & 0.0070753891307253685 \\
+APCER at 1\% BPCER & 0.05935870787474018 & 0.057246055814904384 \\
+Realized BPCER & not recorded here & 0.009998750156230472 \\
+AUC (secondary) & not recorded here & 0.9929226296537447 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The E024C threshold recorded by this evaluation is
+0.4362310474500543. Relative to the anchor, FREUID error improves by
+0.0012904797293018522 and APCER changes by
+\(-0.0021126520598357956\).
+
+The public set has no labels. Its E024C distribution is:
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Statistic & Score \\
+\midrule
+Minimum & 0.0071071363864038005 \\
+1st percentile & 0.009530296639680653 \\
+5th percentile & 0.011664334352568046 \\
+10th percentile & 0.013335277156463194 \\
+Median & 0.26192547221630375 \\
+Mean & 0.47304879149120704 \\
+Standard deviation & 0.45753397908072013 \\
+90th percentile & 0.9893717982544474 \\
+95th percentile & 0.991387056817357 \\
+99th percentile & 0.9925463790147965 \\
+Maximum & 0.9965921245652748 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pearson correlation with the E017 public anchor is
+0.9998631819439937 and Spearman correlation is 0.9140351680203177. The selected
+public stub was submitted on 2026-07-04 17:16:02.173000 under reference
+54337521 and recorded public score 0.16613. The stub contains 7,821 selected
+public rows and 134,997 zero placeholders. It is not a completed private
+submission, and no private score is claimed.
+
+\subsection{Full public Docker parity}
+
+The strengthened CPU-only container completed all 7,821 public images in
+18,553.3 s and produced a 417,446-byte CSV with SHA-256
+\texttt{8b780c8c0f392ea61335d7eedbc2c613b3680051ddf4cdb7e00db4c617814dd5}.
+It contained 7,821 valid rows, no missing, extra, or duplicate IDs, and score
+range 0.007086813593513963 to 0.9965392172426376. Joined by ID to the frozen
+reference, absolute differences had maximum 0.023724760749184504, mean
+0.0006974270955201064, median 0.00007176544859732736, 95th percentile
+0.00381341092828702, and 99th percentile 0.010537807392626677. Pearson
+correlation was 0.9999906160703589 and Spearman correlation was
+0.9986281433169278, but ranks were not equal; 7,739 rows exceeded 1e-6 and
+6,892 exceeded 1e-5. This fails the declared 1e-6 maximum tolerance. A second
+full-run launch was denied by the execution approval gate, so full-public byte
+identity is not established; the independent synthetic byte-identity result
+must not be substituted for it.
+
+\section{Inference}
+
+The organizer-facing runtime is a default container executable, not a service.
+It scans only supported image files directly under read-only \texttt{/data}.
+Supported extensions are JPEG, JPG, PNG, WEBP, BMP, TIF, and TIFF,
+case-insensitively. IDs are filename stems. It must reject empty input,
+duplicate stems, and corrupt supported images.
+
+Inference is two-pass. Pass one computes compact E017 and fold text/code
+components. Pass two average-ranks each fold over the complete mounted cohort,
+blends E024C, validates every row, and atomically writes
+\texttt{/submissions/submission.csv} with exact header
+\texttt{id,label}. Temporary state, if any, must remain under
+\texttt{/submissions}.
+
+Public and private images are separate rank populations. The frozen 7,821
+public scores remain unchanged. Once the complete private cohort is available,
+the container ranks all and only private images together; a separate merge
+utility replaces only private rows in official sample order. Public and private
+IDs must be disjoint. No label is used.
+
+CPU execution is mandatory. The release image is intentionally CPU-only:
+PyTorch and TorchVision are CPU wheels, and attaching a GPU does not enable
+CUDA inside it. A separately provisioned host CUDA environment is supported
+only for comparison. On the seven-image synthetic cohort, host CPU versus host
+CUDA differed by at most 0.002063014414263209 and by
+0.0006037420579539297 on average (Pearson 0.99863166, Spearman 1.0, identical
+ranks). Docker CPU versus host CPU differed by at most
+2.974783043230289e-7 and by 8.088688730716648e-8 on average, with identical
+ranks. These measurements do not relax the public-parity tolerance.
+
+\section{Reproducibility}
+
+\subsection{Packaged assets}
+
+The local packaging step produced 16 assets: ten byte-copied checkpoints, five
+lossless text/code-only memories, and one trimmed calibration JSON. Deep schema
+validation and \texttt{torch.equal} round-trip checks passed for all folds.
+Serialized size is 1,669,510,714 bytes. This proves local extraction integrity;
+it does not prove public availability or redistribution permission.
+
+The audited packaged memory hashes, each 170,662,605 bytes, are:
+
+\begingroup
+\scriptsize
+\begin{verbatim}
+fold0 9857f4816fc98de5b05a07a84ec8c9a05f5e2f6a8c9031dbeccf1e13963225c2
+fold1 ac760cf247081240cc9d3fd11f71b6c0a656ab47694c7d8338f5174d28987ec6
+fold2 1769f12fcb249233c130493cc4a04218f253de192d7c744ddf203f4bf1e62698
+fold3 48aab9ef40ec58859d126504ea1523bd81802e4a7ad37d7a96b6a572f27a2f7b
+fold4 d1ee87eaede20e996ca1044523b2e8ce088da88c8c2c05dab10029180180eea5
+\end{verbatim}
+\endgroup
+
+The trimmed calibration is 1,649 bytes with SHA-256
+\texttt{ac403db4452cc6f3ad4569d78a7be793cf8deddbe4697d76e5ebb24567555763}.
+The ten checkpoint hashes are:
+
+\begingroup
+\scriptsize
+\begin{verbatim}
+E002 f0 6d7bd7081d6dfd642ba15fa39bd07bc827ad207e4d96985a40bc3a2cc766097b
+E002 f1 5017351433cab146116b5fc82e4ad1b7409a8c824c21bfeaad0df3b482e01c2a
+E002 f2 b9ca09f0975cd17ccc39a9a51f7e8cae60d8b4b8f9c55f0e70e2fe2ea54d6687
+E002 f3 9a2470a2a6bb5d9c3e777657ce296e7b4035b828df06be057ccfb6e0d6651d9c
+E002 f4 142abc85729fcd3cb0ac069671abd96bed77c0f3409e8e7eeffd04b230dc4cf7
+E005d f0 00f5d24c11ee2a78afd4a965d45d7d13358d4279d260f037298bf31fc058cb77
+E005d f1 d0324aa32babeee6f5765f1e524a5b659a56479849ab3d193cc54fa03c9c63d0
+E005d f2 defa818149407591cb2f04a1aa8e1c3c6afc7f137f54e398767715f17478c682
+E005d f3 ece0fc4ab83df6143174785a2acdaeea7102dd80ed7d6ff3f403e359fc0a3256
+E005d f4 345277796f595aff4d4263c0b265fb222c34c00d1ee60e76072b168aa34952a0
+\end{verbatim}
+\endgroup
+
+The machine-readable source and package manifests are the authoritative hash
+inventories. The generated model-freeze manifest pins behavior/input commit
+\texttt{51c3595307cb1ab827c8934f5dbc77be55f786a3}, records 74 files and 70
+grouped references totaling 1,671,134,381 verified bytes, and has SHA-256
+\texttt{b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01}.
+
+\subsection{Environment and hardware}
+
+The container uses Python 3.10.18, PyTorch 2.5.1+cpu, TorchVision 0.20.1+cpu,
+NumPy 2.0.1, pandas 2.3.2, and Pillow 10.4.0 from a fully hashed runtime lock.
+The base is pinned to
+\texttt{python:3.10.18-slim-bookworm@sha256:445b9efb2c047a7ccdb30d293fd6b1aa0f62a55062dc2b69051df91e10848749}
+and its linux/amd64 manifest is
+\texttt{sha256:b4d66d07136c546f1765eae2bfcce9a64fa95f37c717c02bedd06d0476d1dbbd}.
+The runtime process runs as root to avoid arbitrary bind-mount ownership
+failures. Output-path confinement restricts the entry point to
+\texttt{/submissions}; the strengthened organizer run also makes the root
+filesystem read-only. There is no runtime download or network dependency.
+
+Training and historical public inference ran on an AMD Ryzen 9 6900HS
+(8 cores, 16 threads), 31.24 GiB RAM, and an NVIDIA GeForce RTX 3070 Ti Laptop
+GPU with 8,192 MiB. A historical E024C feature run recorded about 1.9201 GiB
+peak GPU allocation. The final development image is
+\texttt{sha256:75e42030a1bfb7d6cd289048330ff01108e8c7294c6b9b3b8e51ef03e3b48b2f}
+(1,646,740,868 bytes; 9 min 03 s build). An independent clean-clone build from
+the frozen commit produced
+\texttt{sha256:eca5c4d4b69a4b4ab6cdc7ce332092582a0501524e66d15e933cc35cd3a1a1ce}
+(1,646,740,776 bytes; 2 min 34 s build, 23 percent cached). No-op startup was
+1.051886 s. A seven-image strengthened run used at most 984,384 KiB resident
+memory and took 26.600 s externally (22.9 s reported by the entry point; 33.5 s
+in a later contended run). The full-public entry point took 18,553.3 s.
+Monitoring observed sampled peaks of 801.03 percent CPU and 1,020 MiB memory;
+sampling ended after approximately 47 minutes, so these are not whole-run
+maxima.
+
+\subsection{Commands}
+
+The required release commands are:
+
+\begin{verbatim}
+python scripts/verify_assets.py
+python scripts/verify_frozen_manifest.py
+docker build --pull=false -t freuid-repro:local .
+docker run --rm --read-only --network none \
+  -v /path/to/flat/images:/data:ro \
+  -v "$(pwd)/out:/submissions" \
+  freuid-repro:local
+\end{verbatim}
+
+The clean clone passed deep asset and frozen-manifest verification, Git LFS
+integrity, source compilation, 35 focused tests, and the same synthetic Docker
+output as the development image. Repository tests reported 278 passed, 2
+skipped, and one warning; the latest focused suite reported 35 passed, and the
+offline Docker suite reported 2 passed. Two independent synthetic Docker runs
+were byte-identical: 192-byte CSV, SHA-256
+\texttt{1b9952abd98d778c263eb76558adc82d65a7ffb8ddae9580500d71d0a1ab39c5}.
+Batch size 1 versus the standard run differed by at most
+1.9037545317956983e-8 (mean 9.802549256437182e-9). Empty and corrupt inputs
+failed closed without a CSV, and an attempted output at
+\texttt{/app/escape.csv} failed the \texttt{/submissions} confinement check.
+The full public run was structurally valid but failed frozen-score and rank
+parity as quantified above. Because the second full-run launch was denied,
+full-public repeated-run byte identity remains unestablished.
+
+\section{Limitations and Freeze Status}
+
+The method is cohort-dependent: adding or removing an image changes rank
+normalization. Public and private cohorts therefore require explicit separation.
+The memory branch stores derived features from genuine competition images, so
+distribution permission must be resolved. The selected checkpoints inherit
+TorchVision/ImageNet provenance that must be disclosed and reviewed.
+
+The configured Git remote remains private. The local behavior/input freeze
+commit contains E024C and is independently reproducible, but it has not been
+pushed and no immutable freeze tag exists. Public immutable asset delivery also
+depends on unresolved redistribution permission for the checkpoints and
+derived genuine memories. More directly, the completed full public run fails
+the frozen-score parity tolerance and rank equality. The primary decision is
+therefore \texttt{blocked\_prediction\_parity\_failure}; private Git visibility
+and unresolved redistribution rights remain additional publication blockers.
+
+\section{Conclusion}
+
+E024C improves the selected nested OOF FREUID error over E017 while preserving
+the classification anchor at 95 percent weight. Its additional signal is
+limited to fold-local genuine text/code patch memories and deterministic
+cohort ranks. The exact method, assets, and organizer contract are documented,
+and local asset, clean-clone, offline Docker, test, confinement, and synthetic
+determinism gates have passed. Full public prediction parity has failed. A
+public immutable repository and tag, and lawful public asset delivery, also
+remain unresolved. This report therefore does not support a
+reproducibility-ready claim.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "manifest_kind": "final_kaggle_submission_merge",
+  "status": "TEMPLATE_ONLY_NOT_EXECUTED_PUBLIC_PARITY_BLOCKED",
+  "decision": "blocked_prediction_parity_failure",
+  "selected_method": "E024C_text_code_patchcore",
+  "score_direction": "higher_score_means_more_fraudulent",
+  "created_utc": null,
+  "frozen_commit_sha": "51c3595307cb1ab827c8934f5dbc77be55f786a3",
+  "model_freeze_manifest_sha256": "b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01",
+  "public_parity_gate": {
+    "passed": false,
+    "max_absolute_difference": 0.023724760749184504,
+    "rank_equality": false,
+    "rows_above_1e_5": 6892,
+    "note": "Do not create or submit a final merge while this mandatory gate is failed."
+  },
+  "sample_submission": {
+    "path": "data/sample_submission.csv",
+    "bytes": 5141458,
+    "sha256": "c5350036e0d1262bd03652d418271ac58c4196b5a210f79da269e948a879a8ab",
+    "expected_rows_from_current_audit": 142818,
+    "actual_rows_at_merge": null
+  },
+  "test_id_resolution_evidence": {
+    "path": "reports/test_id_resolution.csv",
+    "bytes": 10304016,
+    "sha256": "51e5746c95519753ead27b5350dc9ea44b73c3ccf2de8998753b03867cdaaec3",
+    "note": "Audit evidence only; organizer Docker inference must discover images directly and must not require this CSV."
+  },
+  "frozen_public_source": {
+    "path": "outputs/predictions/E024C_text_code_only_patchcore/E024C_text_code_patchcore_public_predictions.csv",
+    "bytes": 717567,
+    "sha256": "53e8d24f0d7c89a4ce32c7d9223993143cf1221e9b909bc10c4fa58c2323b535",
+    "rows": 7821,
+    "rows_retained_exactly": null
+  },
+  "selected_public_stub_evidence": {
+    "path": "outputs/submissions/E024C_text_code_patchcore_public_stub.csv",
+    "bytes": 5550081,
+    "sha256": "d6fc506e223b1759ada785bd52d27b213956fb553fa6ee427951e0258e4a79dc",
+    "rows": 142818,
+    "public_rows": 7821,
+    "zero_placeholder_rows": 134997,
+    "warning": "This historical stub is not the completed private submission."
+  },
+  "private_docker_source": {
+    "path": null,
+    "sha256": null,
+    "rows": null,
+    "docker_image_id": null,
+    "docker_image_digest": null,
+    "frozen_runtime_manifest_sha256": null,
+    "cohort_rule": "Rank all and only the complete released private image cohort together. Do not mix public images into the private rank population.",
+    "verified_against_mounted_ids": false
+  },
+  "output": {
+    "path": null,
+    "bytes": null,
+    "sha256": null,
+    "rows": null,
+    "public_rows_retained": null,
+    "private_rows_updated": null,
+    "labels_used": false
+  },
+  "required_invariants": {
+    "preserve_official_sample_order": null,
+    "public_scores_byte_or_decimal_exact": null,
+    "public_private_ids_disjoint": null,
+    "every_official_id_filled_once": null,
+    "missing_ids": null,
+    "unexpected_ids": null,
+    "duplicate_ids": null,
+    "nonfinite_scores": null,
+    "scores_within_expected_range_0_to_1": null,
+    "higher_means_more_fraudulent": null,
+    "only_private_rows_replaced": null
+  },
+  "source_hash_verification": {
+    "sample_submission": null,
+    "frozen_public_source": null,
+    "private_docker_source": null
+  },
+  "submission_metadata": {
+    "kaggle_submission_reference": null,
+    "submitted_filename_or_label": null,
+    "submitted_datetime_as_shown_by_kaggle": null,
+    "submitted_by": null
+  },
+  "blocking_rule": "Do not create or submit an output unless every required invariant is true and all source hashes match."
+}

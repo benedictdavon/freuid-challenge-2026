@@ -79,9 +79,7 @@ LINEAGE_SOURCE_FILES = (
 
 REPRO_TOOL_FILES = (
     "scripts/__init__.py",
-    "scripts/build_technical_report_pdf.py",
     "scripts/package_repro_assets.py",
-    "scripts/generate_frozen_manifest.py",
     "scripts/verify_assets.py",
     "scripts/verify_frozen_manifest.py",
     "scripts/verify_patchcore_reduction.py",
@@ -89,6 +87,11 @@ REPRO_TOOL_FILES = (
     "scripts/merge_private_predictions.py",
     "scripts/validate_submission.py",
 )
+
+# Documentation rendering and manifest generation are post-freeze attestation
+# tools. They cannot affect container scoring and must remain editable after the
+# model/input commit is pinned; admitting either would make the attestation
+# self-referential and would incorrectly reject documentation-only updates.
 
 REPRO_TEST_FILES = (
     "tests/test_repro_contract.py",
