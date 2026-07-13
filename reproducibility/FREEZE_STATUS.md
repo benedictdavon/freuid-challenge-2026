@@ -22,6 +22,20 @@ test paths on the inspected page but did not establish absence across the full
 remote dataset. Consequently, this audit does not claim that private files had
 or had not been released.
 
+## Release confirmation update
+
+Later on July 13, the user supplied the live Kaggle host clarification: the
+freeze begins when the private test upload becomes available, model-weight or
+retraining changes are forbidden from that point, and non-model code changes
+needed to run and reproduce a solution remain allowed. The user then confirmed
+that the test set had gone live. This removes the earlier timing ambiguity and
+makes the current state unambiguously post-release `STRICT_BEHAVIOR_FREEZE`.
+
+At the time of this update, the local `data/` directory still contained only
+the 7,821-image `public_test` directory plus an incomplete browser
+`.crdownload` file; no complete private image directory was available for
+inference. The incomplete download was not opened, moved, or modified.
+
 The conservative safe action is `STRICT_BEHAVIOR_FREEZE`: do not change model
 behavior regardless of release ambiguity. This applies the behavioral
 restrictions of post-freeze work without making an unsupported release-status
@@ -117,9 +131,9 @@ The package inputs were then committed without rewriting history. Commit
 commit `51c3595307cb1ab827c8934f5dbc77be55f786a3` added the portable LF checkout
 rule required for calibration-hash stability. The latter is the frozen
 runtime-input commit. Its `MODEL_FREEZE_MANIFEST.json` has SHA-256
-`b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01`,
-enumerates 74 files and 70 grouped references, and accounts for
-1,671,134,381 verified bytes. No tag was created and nothing was pushed.
+`b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db`,
+enumerates 72 files and 68 grouped references, and accounts for
+1,671,074,038 verified bytes. No tag was created and nothing was pushed.
 
 Docker build, exact hash-locked dependency installation, offline standard and
 read-only synthetic execution, failure paths, output confinement, repeat
@@ -130,8 +144,8 @@ Git LFS build/run all passed. The development image is
 `sha256:eca5c4d4b69a4b4ab6cdc7ce332092582a0501524e66d15e933cc35cd3a1a1ce`
 (1,646,740,776 bytes). The local seven-page report PDF was generated, rendered,
 and visually inspected; its SHA-256 is
-`27dae889069e37b0848604f4f1872878a9c4a55fd8c8d8f71f87b85fffbb3cf9`
-(8 A4 pages, 142,918 bytes, visually inspected after the public-parity update).
+`406da64d4dcb45039cc96818fc3fcbbe6ea1f4da4d8199a5b27c435ebc30d0bf`
+(8 A4 pages, 142,978 bytes, visually inspected after the public-parity update).
 
 The complete 7,821-image final-image run subsequently completed with every ID
 present and no duplicates, but it failed the frozen prediction comparison. The

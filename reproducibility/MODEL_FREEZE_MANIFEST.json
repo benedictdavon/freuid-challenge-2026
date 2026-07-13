@@ -322,12 +322,6 @@
       "size_bytes": 51
     },
     {
-      "path": "scripts/build_technical_report_pdf.py",
-      "role": "frozen_source",
-      "sha256": "f9ddaad67b1a2bc5edf1cca40825c7073ae2dd26545553ce89f00b98101e1ed8",
-      "size_bytes": 40062
-    },
-    {
       "path": "scripts/e017_tta_probe.py",
       "role": "frozen_source",
       "sha256": "ad3ec87b8eb6057f81513a72f66276a11bffcc8e5de8bcb03b77f60db7289b75",
@@ -362,12 +356,6 @@
       "role": "frozen_source",
       "sha256": "e8c653556fb17264135562c11e2df87654d5bcb323fcc156610a14e26fe1c673",
       "size_bytes": 3420
-    },
-    {
-      "path": "scripts/generate_frozen_manifest.py",
-      "role": "frozen_source",
-      "sha256": "c90b5607207d180b391e1d3359b83666cee58e841f94be6d1e1dc2f0db8ae3aa",
-      "size_bytes": 20281
     },
     {
       "path": "scripts/merge_private_predictions.py",
@@ -652,11 +640,6 @@
       "size_bytes": 51
     },
     {
-      "path": "scripts/build_technical_report_pdf.py",
-      "sha256": "f9ddaad67b1a2bc5edf1cca40825c7073ae2dd26545553ce89f00b98101e1ed8",
-      "size_bytes": 40062
-    },
-    {
       "path": "scripts/e017_tta_probe.py",
       "sha256": "ad3ec87b8eb6057f81513a72f66276a11bffcc8e5de8bcb03b77f60db7289b75",
       "size_bytes": 45350
@@ -685,11 +668,6 @@
       "path": "scripts/generalized_patchcore_score_folds.py",
       "sha256": "e8c653556fb17264135562c11e2df87654d5bcb323fcc156610a14e26fe1c673",
       "size_bytes": 3420
-    },
-    {
-      "path": "scripts/generate_frozen_manifest.py",
-      "sha256": "c90b5607207d180b391e1d3359b83666cee58e841f94be6d1e1dc2f0db8ae3aa",
-      "size_bytes": 20281
     },
     {
       "path": "scripts/merge_private_predictions.py",

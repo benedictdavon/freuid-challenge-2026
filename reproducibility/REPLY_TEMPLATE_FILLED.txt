@@ -8,7 +8,7 @@ Final Kaggle submission: E024C_text_code_patchcore_public_stub.csv / 2026-07-04 
 
 Repository (this should be public git repository): https://github.com/benedictdavon/freuid-challenge-2026.git [UNRESOLVED: currently private/not anonymously readable]
 Commit SHA: 51c3595307cb1ab827c8934f5dbc77be55f786a3
-Technical report (PDF): [UNRESOLVED: public PDF URL; local 8-page PDF SHA-256 27dae889069e37b0848604f4f1872878a9c4a55fd8c8d8f71f87b85fffbb3cf9]
+Technical report (PDF): [UNRESOLVED: public PDF URL; local 8-page PDF SHA-256 406da64d4dcb45039cc96818fc3fcbbe6ea1f4da4d8199a5b27c435ebc30d0bf]
 
 We confirm this repository at the stated commit reproduces our selected final
 submission and complies with the competition rules.

@@ -21,7 +21,7 @@ Any status other than PASS on a mandatory row blocks readiness.
 | OSI-approved source license | PASS | Root `LICENSE` is Apache License 2.0. |
 | Frozen 40-character runtime-input commit | PASS | `51c3595307cb1ab827c8934f5dbc77be55f786a3`; created without rewriting the earlier package commit. |
 | Immutable freeze tag | FAIL | No local or remote tag exists; do not create one while blockers remain. |
-| Model-freeze manifest | PASS | `MODEL_FREEZE_MANIFEST.json` pins the frozen commit; SHA-256 `b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01`, 74 files, 70 grouped references, 1,671,134,381 verified bytes. |
+| Model-freeze manifest | PASS | `MODEL_FREEZE_MANIFEST.json` pins the frozen commit; SHA-256 `b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db`, 72 files, 68 grouped references, 1,671,074,038 verified bytes. |
 | Original and packaged asset hashes | PASS | `e024c_asset_manifest.json` records lineage; `assets/manifest.json` deep-verifies 16 packaged assets totaling 1,669,510,714 bytes. |
 | Required assets publicly retrievable | FAIL | Git LFS objects are local and verified, but no anonymous public distribution has been established. |
 | Asset redistribution permission | PENDING | Fine-tuned checkpoints and competition-derived genuine memories require clearance. |
@@ -51,7 +51,7 @@ Any status other than PASS on a mandatory row blocks readiness.
 | Final Kaggle merge utility | PARTIAL | Fail-closed merge utility and tests exist; no released-private end-to-end merge has been executed. |
 | Frozen public rows preserved | PASS in merge tests | Utility preserves official order and public decimals; final private merge remains manual/pending. |
 | Technical report source | PASS | LaTeX/BibTeX source exists. |
-| Technical report PDF | PASS locally | 8 A4 pages, 142,918 bytes, SHA-256 `27dae889069e37b0848604f4f1872878a9c4a55fd8c8d8f71f87b85fffbb3cf9`; all pages rendered and visually inspected. Public URL unresolved. |
+| Technical report PDF | PASS locally | 8 A4 pages, 142,978 bytes, SHA-256 `406da64d4dcb45039cc96818fc3fcbbe6ea1f4da4d8199a5b27c435ebc30d0bf`; all pages rendered and visually inspected. Public URL unresolved. |
 | README organizer instructions | PASS for current verified state | Commands, contract, hashes, CPU-only scope, public parity failure, and blockers documented. |
 | External-resource disclosure | PARTIAL | Exact runtime/test packages and provenance are listed; checkpoint/memory redistribution review remains pending. |
 | Filled discussion reply | PARTIAL | Known team/submission metadata and frozen commit are filled; public repo/PDF URLs, captain signature, and UTC date remain unresolved. Do not post. |

@@ -18,14 +18,15 @@ package for `E029_final_e024c_reproducibility_freeze`. The selected method is
 | Item | Current evidence |
 |---|---|
 | Operational mode | `STRICT_BEHAVIOR_FREEZE` |
+| Private-test release | Confirmed by the organizer discussion/user on July 13; model/training changes are now forbidden |
 | Audited baseline HEAD | `f1f28f185a43f5e4716dc12811688b67d1733022` (does not contain the E024C package) |
 | Frozen runtime-input commit | `51c3595307cb1ab827c8934f5dbc77be55f786a3` |
-| Model-freeze manifest | `reproducibility/MODEL_FREEZE_MANIFEST.json`, SHA-256 `b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01` |
+| Model-freeze manifest | `reproducibility/MODEL_FREEZE_MANIFEST.json`, SHA-256 `b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db` |
 | Freeze tag | Unresolved; no tag exists |
 | Remote | `https://github.com/benedictdavon/freuid-challenge-2026.git`, currently private/not anonymously readable |
 | Docker verification | PASS for build, offline/read-only synthetic contract, failure paths, determinism, and clean clone |
 | Public score parity | FAIL: max absolute difference `0.023724760749184504`; ranks not equal |
-| Technical-report PDF | Exists locally; 8 A4 pages, 142,918 bytes, SHA-256 `27dae889069e37b0848604f4f1872878a9c4a55fd8c8d8f71f87b85fffbb3cf9` |
+| Technical-report PDF | Exists locally; 8 A4 pages, 142,978 bytes, SHA-256 `406da64d4dcb45039cc96818fc3fcbbe6ea1f4da4d8199a5b27c435ebc30d0bf` |
 | Final decision | `blocked_prediction_parity_failure` |
 
 The authoritative status is
@@ -361,9 +362,9 @@ pretrained-weight, checkpoint, and derived-memory provenance is documented in
 
 Technical-report source:
 `technical_report/freuid_technical_report.tex`. The local PDF is
-`technical_report/freuid_technical_report.pdf` (8 A4 pages, 142,918 bytes,
+`technical_report/freuid_technical_report.pdf` (8 A4 pages, 142,978 bytes,
 SHA-256
-`27dae889069e37b0848604f4f1872878a9c4a55fd8c8d8f71f87b85fffbb3cf9`);
+`406da64d4dcb45039cc96818fc3fcbbe6ea1f4da4d8199a5b27c435ebc30d0bf`);
 it was rendered and visually inspected, but no public URL exists. Official
 requirements were retrieved from
 `https://freuid2026.microblink.com/reproducibility.html` on 2026-07-13 local

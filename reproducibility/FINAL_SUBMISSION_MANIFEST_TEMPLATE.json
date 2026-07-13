@@ -7,7 +7,7 @@
   "score_direction": "higher_score_means_more_fraudulent",
   "created_utc": null,
   "frozen_commit_sha": "51c3595307cb1ab827c8934f5dbc77be55f786a3",
-  "model_freeze_manifest_sha256": "b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01",
+  "model_freeze_manifest_sha256": "b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db",
   "public_parity_gate": {
     "passed": false,
     "max_absolute_difference": 0.023724760749184504,

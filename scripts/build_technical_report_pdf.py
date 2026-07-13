@@ -626,8 +626,9 @@ def build_story() -> list:
     story.append(subsection("4.3 Public/private cohort boundary", s))
     story.append(
         P(
-            "E024C is cohort-dependent. The frozen public scores were ranked over exactly the 7,821 public images. Once the complete "
-            "private cohort is released, the container must rank all and only private images together. A separate merge utility then "
+            "E024C is cohort-dependent. The frozen public scores were ranked over exactly the 7,821 public images. The organizer has "
+            "now released the private set; once the complete local cohort is available, inference must rank all and only those private "
+            "images together. A separate merge utility then "
             "preserves every frozen public value and replaces only private rows in official sample order. Public and private IDs must "
             "be disjoint. Combining the populations would change public scores and is not the declared frozen procedure.",
             s["callout"],
@@ -761,9 +762,9 @@ def build_story() -> list:
     story.append(
         P(
             "The model-freeze manifest pins behavior/input commit "
-            "<font name='" + MONO + "'>51c3595307cb1ab827c8934f5dbc77be55f786a3</font>, records 74 files and 70 grouped "
-            "references totaling 1,671,134,381 verified bytes, and has SHA-256 "
-            "<font name='" + MONO + "'>b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01</font>.",
+            "<font name='" + MONO + "'>51c3595307cb1ab827c8934f5dbc77be55f786a3</font>, records 72 files and 68 grouped "
+            "references totaling 1,671,074,038 verified bytes, and has SHA-256 "
+            "<font name='" + MONO + "'>b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db</font>.",
             s["body"],
         )
     )

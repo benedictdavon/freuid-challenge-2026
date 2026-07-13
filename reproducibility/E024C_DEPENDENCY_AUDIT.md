@@ -168,7 +168,7 @@ The selected lineage is defined by:
 These historical paths and the portable runtime inputs are frozen at commit
 `51c3595307cb1ab827c8934f5dbc77be55f786a3`. Their exact audit hashes are in
 the manifests. `MODEL_FREEZE_MANIFEST.json` has SHA-256
-`b2e33c14e4e03d519f446c167bfd4118a991f75620c0ac89cd0a2bb8afb2cd01`.
+`b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db`.
 
 ## Selected artifacts and metrics
 

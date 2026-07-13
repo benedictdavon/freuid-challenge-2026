@@ -1233,7 +1233,7 @@ value, rank rule, calibration, or blend behavior was changed.
   inference.
 - Frozen behavior/input commit:
   `51c3595307cb1ab827c8934f5dbc77be55f786a3`; model-freeze manifest verifies 74
-  files and 1,671,134,381 bytes. Git LFS retrieval and deep checks passed in a
+  files and 1,671,074,038 bytes. Git LFS retrieval and deep checks passed in a
   fresh clone.
 - Development and clean-clone Docker builds passed. The final development
   image is
