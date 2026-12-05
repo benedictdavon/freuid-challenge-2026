@@ -1,0 +1,83 @@
+experiment:
+  id: E026_patch_token_residual_mil_head
+  type: ARCHITECTURE_FROZEN_FEATURE_MODEL_OOD_VALIDATION
+  seed: 42
+  description: Small gated-attention MIL residual over frozen E005d final-layer text/code tokens.
+
+source:
+  experiment_id: E005d_effv2s_384_e002_safe_aug_lr1e4
+  checkpoint_template: outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold{fold}_best.pt
+  effective_config_template: outputs/runs/E005d_effv2s_384_e002_safe_aug_lr1e4/fold{fold}/effective_config.yaml
+  frozen: true
+  image_size: 384
+  feature_hook: model.features output before avgpool
+  native_feature_shape: [1280, 12, 12]
+  adaptive_grid: 8
+  token_scope: text_like_code_like
+  token_normalization: l2
+
+cache:
+  root: outputs/features/E026_patch_token_residual_mil_head
+  strategy: fold_local_direct_frozen_e005d
+  storage: int8_per_token_symmetric_with_float16_scale
+  token_dim: 1280
+  token_count: 16
+  extraction_batch_size: 256
+  extraction_batch_fallbacks: [64, 32]
+  num_workers: 2
+  amp: true
+  minimum_free_gb_after_write: 3.0
+
+model:
+  token_dim: 1280
+  projection_dim: 128
+  attention_hidden_dim: 128
+  grid_size: 8
+  category_count: 7
+  other_category_index: 6
+  use_category_embeddings: true
+  global_context: scalar_e005d_logit
+  dropout: 0.1
+  beta: 0.5
+  residual_formula: z_final = z_e005d + beta * tanh(delta_head)
+
+training:
+  epochs: 10
+  early_stopping_patience: 3
+  batch_size: 256
+  num_workers: 0
+  amp: true
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  lambda_distill: 0.10
+  lambda_sparse: 0.01
+  checkpoint_primary: freuid_error_score
+  checkpoint_tiebreak: apcer_at_1pct_bpcer
+  full_row_selection: all_rows
+  smoke_train_selection: hardest_base_loss_balanced
+  smoke_valid_selection: balanced
+
+validation:
+  folds: [0, 1, 4]
+  split_family: leave_one_type_out
+  score_direction: higher_score_means_more_fraudulent
+  baselines: [raw_e005d, e017_local_anchor, e024c]
+  fold_freuid_material_tolerance: 0.001
+  aggregate_apcer_tolerance: 0.0
+  max_new_false_negatives: 4
+  meaningful_logit_movement: 0.05
+
+outputs:
+  checkpoints: outputs/checkpoints/E026_patch_token_residual_mil_head
+  predictions: outputs/predictions/E026_patch_token_residual_mil_head
+  oof: outputs/oof/E026_patch_token_residual_mil_head
+  reports: reports/E026_patch_token_residual_mil_head
+
+prohibitions:
+  train_backbone: false
+  public_inference: false
+  kaggle_submission: false
+  mid_level_features: false
+  forensic_branch: false
+  tail_loss: false

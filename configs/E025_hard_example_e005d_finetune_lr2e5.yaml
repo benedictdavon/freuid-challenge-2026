@@ -1,0 +1,201 @@
+experiment:
+  id: E025_hard_example_e005d_finetune_lr2e5
+  type: HARD_EXAMPLE_FINETUNE
+  seed: 42
+  description: E025 E005d fine-tune with E024C-mined hard-example weighted sampling.
+  purpose: Start from the E005d checkpoint and oversample fraud low-score misses,
+    fraud text/code anomalies, and genuine high-E024C hard negatives.
+data:
+  root: data
+  train_csv: outputs/experiments/E025_hard_example_e005d_finetune/train_labels_e025_hard_weights.csv
+  sample_submission: data/sample_submission.csv
+  public_test_dir: data/public_test
+  test_id_resolution: reports/test_id_resolution.csv
+  image_path_col: image_path
+  label_col: label
+  optional_metadata:
+  - type
+  - is_digital
+  input: full_rgb_document
+  external_data: false
+  external_labels: false
+  raw_image_export: false
+  raw_augmented_image_export: false
+split:
+  name: leave_one_type_out
+  fold: 0
+  selection_metric: freuid_error_score
+  secondary_selection_metric: apcer_at_1pct_bpcer
+  lower_is_better: true
+  note: exact type-held-out OOD validation; E005d is intended for folds 0 and 4 only
+    unless explicitly overridden
+  fold_files:
+    '0': outputs/splits/leave_one_type_out_fold0.csv
+    '1': outputs/splits/leave_one_type_out_fold1.csv
+    '2': outputs/splits/leave_one_type_out_fold2.csv
+    '3': outputs/splits/leave_one_type_out_fold3.csv
+    '4': outputs/splits/leave_one_type_out_fold4.csv
+  smoke_reference: outputs/splits/random_stratified_smoke_fold0.csv
+model:
+  family: efficientnetv2
+  arch: efficientnet_v2_s
+  name: efficientnet_v2_s
+  library: timm
+  requested_family: efficientnetv2
+  requested_arch: efficientnet_v2_s
+  requested_resolution: 384
+  resolution: 384
+  image_size: 384
+  pretrained: false
+  allow_pretrained_download: false
+  allow_fallback: true
+  fallback_library: torchvision
+  fallback_name: efficientnet_v2_s
+  num_classes: 1
+  preprocessing: direct_square_resize_no_padding
+  requested_library: timm
+  requested_name: efficientnet_v2_s
+  resolved_library: torchvision
+  resolved_name: efficientnet_v2_s
+  pretrained_source: torchvision
+  fallback_used: true
+  weights_name: EfficientNet_V2_S_Weights.IMAGENET1K_V1
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+  interpolation: bilinear
+  experiment_id: E005d_effv2s_384_e002_safe_aug_lr1e4
+  resolved_arch: efficientnet_v2_s
+  input_type: rgb
+  residual_channels: []
+  residual_normalization: null
+  residual_jpeg_quality: null
+  checkpoint_initialization: E005d fold-wise best checkpoint via training.init_checkpoint_template
+preprocessing:
+  mode: direct_square_resize_no_padding
+  preserve_aspect_ratio: false
+  target_size: 384
+  match_anchor_experiment: E002_effv2s_384_typegkf_pretrained
+  train_order: load_rgb_then_direct_square_resize_then_e002_mild_colorjitter_then_normalize
+  valid_order: load_rgb_then_direct_square_resize_then_normalize
+  note: No letterbox or padding is used; no capture/JPEG augmentation is active.
+training:
+  enabled: true
+  epochs: 2
+  max_epochs: 2
+  early_stopping_patience: 1
+  batch_size: 16
+  grad_accum_steps: 1
+  accumulation_steps: 1
+  fallback_if_oom:
+    batch_size: 8
+    grad_accum_steps: 2
+  second_fallback_if_oom:
+    batch_size: 4
+    grad_accum_steps: 4
+  num_workers: 4
+  amp: true
+  ema: true
+  ema_decay: 0.999
+  loss: BCEWithLogitsLoss
+  optimizer: AdamW
+  learning_rate: 2.0e-05
+  lr: 2.0e-05
+  min_lr: 1.0e-06
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 1
+  validate_every_epoch: true
+  checkpoint_selection:
+    primary: freuid_error_score
+    secondary: apcer_at_1pct_bpcer
+    lower_is_better: true
+  detailed_reports:
+    epochs:
+    - best
+    - final
+    include:
+    - by_type
+    - by_country
+    - by_subtype
+    - by_is_digital
+    - worst_type
+    - threshold_table
+  public_inference_after_training: false
+  sample_weight_col: e025_sample_weight
+  weighted_sampler_epoch_multiplier: 1.0
+  init_checkpoint_template: outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold{fold}_best.pt
+  init_checkpoint_strict: true
+augmentations:
+  enabled: false
+  policy: e002_safe_only
+  train_only: true
+  safe_only: true
+  interpolation: bilinear
+  resize_behavior: direct_square_resize_no_padding
+  active_order_after_resize:
+  - e002_mild_colorjitter
+  train:
+    resize: 384
+    resize_behavior: direct_square_resize_no_padding
+    horizontal_flip: false
+    color_jitter: mild
+  valid:
+    resize: 384
+    resize_behavior: direct_square_resize_no_padding
+    horizontal_flip: false
+    color_jitter: none
+  jpeg_compression:
+    enabled: false
+  gaussian_blur:
+    enabled: false
+  motion_blur:
+    enabled: false
+  brightness_contrast:
+    enabled: false
+  color_temperature_or_white_balance:
+    enabled: false
+  perspective:
+    enabled: false
+  rotation:
+    enabled: false
+  sensor_noise:
+    enabled: false
+  shadow_vignette:
+    enabled: false
+validation:
+  protocol: same_as_E001_E002_E003_typegkf
+  folds: 5
+  primary_metrics:
+  - freuid_error_score
+  - audet
+  - apcer_at_1pct_bpcer
+  - validation_loss
+  secondary_metrics:
+  - auc_secondary
+  threshold_bpcer_targets:
+  - 0.001
+  - 0.005
+  - 0.01
+  - 0.02
+  - 0.05
+  - 0.1
+  score_direction: higher_score_means_more_fraudulent
+  random_split_reference_only: true
+outputs:
+  run_dir: outputs/runs/E025_hard_example_e005d_finetune_lr2e5
+  checkpoints_dir: outputs/checkpoints/E025_hard_example_e005d_finetune_lr2e5
+  oof_predictions: outputs/oof/E025_hard_example_e005d_finetune_lr2e5_fold{fold}_oof.csv
+  combined_oof_predictions: outputs/oof/E025_hard_example_e005d_finetune_lr2e5_oof.csv
+  predictions_dir: outputs/predictions/E025_hard_example_e005d_finetune_lr2e5
+  public_predictions: outputs/predictions/E025_hard_example_e005d_finetune_lr2e5/public_test_predictions.csv
+  submission_path: outputs/submissions/E025_hard_example_e005d_finetune_lr2e5_public_stub.csv
+  log_dir: outputs/logs/E025_hard_example_e005d_finetune_lr2e5
+  console_log: outputs/logs/E025_hard_example_e005d_finetune_lr2e5/E025_hard_example_e005d_finetune_lr2e5_fold{fold}_console_log.txt
+  report_dir: reports/E025_hard_example_e005d_finetune_lr2e5
+  validation_report: reports/E025_hard_example_e005d_finetune_lr2e5/E025_hard_example_e005d_finetune_lr2e5_validation.md

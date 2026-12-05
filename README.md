@@ -21,7 +21,7 @@ package for `E029_final_e024c_reproducibility_freeze`. The selected method is
 | Private-test release | Confirmed by the organizer discussion/user on July 13; model/training changes are now forbidden |
 | Audited baseline HEAD | `f1f28f185a43f5e4716dc12811688b67d1733022` (does not contain the E024C package) |
 | Frozen runtime-input commit | `51c3595307cb1ab827c8934f5dbc77be55f786a3` |
-| Model-freeze manifest | `reproducibility/MODEL_FREEZE_MANIFEST.json`, SHA-256 `b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db` |
+| Model-freeze manifest | `reproducibility/MODEL_FREEZE_MANIFEST.json`, SHA-256 `0bc7475904147452306e6516bb0eb9d4e1dd0a0b081b1552c2904bab9fc4a039` |
 | Freeze tag | Unresolved; no tag exists |
 | Remote | `https://github.com/benedictdavon/freuid-challenge-2026.git`, currently private/not anonymously readable |
 | Docker verification | PASS for build, offline/read-only synthetic contract, failure paths, determinism, and clean clone |

@@ -1,0 +1,58 @@
+experiment:
+  id: E028A_localized_forensic_frequency_anomaly_probe
+  type: FROZEN_FEATURE_ENGINEERING_GENUINE_ONLY_ANOMALY_OOD_VALIDATION
+  seed: 42
+  neural_training: false
+  public_inference: false
+data:
+  root: data
+  train_csv: data/train_labels.csv
+  jpeg_audit_csv: reports/jpeg_compression_audit/jpeg_compression_per_image.csv
+  split_template: outputs/splits/leave_one_type_out_fold{fold}.csv
+  e024b_prediction_dir: outputs/predictions/E024B_generalized_patchcore_e005d_features
+  raw_oof_template: outputs/oof/E005d_effv2s_384_e002_safe_aug_lr1e4_fold{fold}_oof.csv
+features:
+  grid_size: 8
+  feature_dim: 55
+  min_analysis_side: 64
+  dct_size: 32
+  jpeg_qualities: [75, 90]
+  families: [highpass_noise, jpeg_boundary, dct_frequency, recompression, local_controls, combined]
+normalization:
+  clip_quantiles: [0.005, 0.995]
+  minimum_scale: 1.0e-6
+anomaly:
+  methods: [knn_k5, knn_k20, pca_mahalanobis, patchcore_nearest]
+  memory_max_patches: 20000
+  pca_variance: 0.95
+  pca_max_components: 32
+aggregation:
+  methods: [top5_mean, top10_mean, top10pct_mean, p95]
+  primary: top5_mean
+  primary_regions: [text_like, code_like]
+  primary_combination: max
+sampling:
+  folds: [0, 1, 4]
+  smoke_train_genuine_images: 200
+  smoke_validation_images: 200
+  bounded_train_genuine_images: 2000
+  bounded_validation_images: 2000
+signal_gate:
+  meaningful_auc: 0.55
+  required_folds: 2
+  fold1_min_auc: 0.50
+  fold4_min_auc: 0.50
+  max_confound_correlation: 0.50
+  min_e024c_recoveries: 3
+  max_new_false_negatives: 25
+  max_new_to_recovery_ratio: 2.0
+fusion:
+  weights: [0.02, 0.03, 0.05]
+  allowed_only_after_signal_gate: true
+outputs:
+  feature_root: outputs/features/E028A_localized_forensic_frequency_anomaly_probe
+  anomaly_root: outputs/anomaly/E028A_localized_forensic_frequency_anomaly_probe
+  oof_root: outputs/oof/E028A_localized_forensic_frequency_anomaly_probe
+  prediction_root: outputs/predictions/E028A_localized_forensic_frequency_anomaly_probe
+  log_root: outputs/logs/E028A_localized_forensic_frequency_anomaly_probe
+  report_root: reports/E028A_localized_forensic_frequency_anomaly_probe

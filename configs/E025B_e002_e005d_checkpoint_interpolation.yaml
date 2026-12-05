@@ -1,0 +1,73 @@
+experiment:
+  id: E025B_e002_e005d_checkpoint_interpolation
+  type: CHECKPOINT_INTERPOLATION_FROZEN_MODEL_OOD_VALIDATION
+  seed: 42
+
+models:
+  endpoint_a:
+    id: E005d_effv2s_384_e002_safe_aug_lr1e4
+    checkpoint_template: outputs/checkpoints/E005d_effv2s_384_e002_safe_aug_lr1e4/E005d_effv2s_384_e002_safe_aug_lr1e4_fold{fold}_best.pt
+    effective_config_template: outputs/runs/E005d_effv2s_384_e002_safe_aug_lr1e4/fold{fold}/effective_config.yaml
+    oof_template: outputs/oof/E005d_effv2s_384_e002_safe_aug_lr1e4_fold{fold}_oof.csv
+  endpoint_b:
+    id: E002_effv2s_384_typegkf_pretrained
+    checkpoint_template: outputs/checkpoints/E002_effv2s_384_typegkf_pretrained/E002_effv2s_384_typegkf_pretrained_fold{fold}_best.pt
+    effective_config_template: outputs/runs/E002_effv2s_384_typegkf_pretrained/fold{fold}/effective_config.yaml
+    oof_template: outputs/oof/E002_effv2s_384_typegkf_pretrained_fold{fold}_oof.csv
+
+interpolation:
+  alphas: [0.25, 0.50, 0.75]
+  interpolate_in_float32: true
+  integer_policy: reset_batchnorm_counters
+
+batchnorm_recalibration:
+  enabled: true
+  deterministic: true
+  augmentation: false
+  use_all_fold_train_rows: true
+  batch_size: 256
+  batch_fallbacks: [128, 64]
+  num_workers: 2
+  amp: true
+
+evaluation:
+  batch_size: 256
+  batch_fallbacks: [128, 64]
+  endpoint_reproduction_batch_size: 16
+  num_workers: 2
+  amp: true
+  # AMP inference has shown isolated score differences up to 0.0044 while
+  # preserving rank, threshold decisions, and metrics to numerical precision.
+  endpoint_max_abs_prediction_error: 0.005
+  endpoint_min_spearman: 0.995
+
+smoke:
+  fold: 0
+  alpha: 0.50
+  recalibration_rows: 1024
+  validation_rows: 1024
+
+decision_folds: [0, 1, 4]
+
+validation:
+  primary_metric: freuid_error_score
+  tie_breaker: apcer_at_1pct_bpcer
+  fold_freuid_material_tolerance: 0.001
+  max_new_false_negatives: 4
+  score_direction: higher_score_means_more_fraudulent
+
+outputs:
+  checkpoints: outputs/checkpoints/E025B_e002_e005d_checkpoint_interpolation
+  predictions: outputs/predictions/E025B_e002_e005d_checkpoint_interpolation
+  oof: outputs/oof/E025B_e002_e005d_checkpoint_interpolation
+  reports: reports/E025B_e002_e005d_checkpoint_interpolation
+
+prohibitions:
+  train_or_finetune_parameters: false
+  public_inference: false
+  kaggle_submission: false
+  score_level_blending: false
+  tta: false
+  calibration: false
+  e025a_gates: false
+  e026_mil_outputs: false

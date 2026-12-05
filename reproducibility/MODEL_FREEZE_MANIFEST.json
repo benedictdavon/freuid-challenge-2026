@@ -96,8 +96,8 @@
     {
       "path": ".github/workflows/reproducibility.yml",
       "role": "reproducibility_ci",
-      "sha256": "53146f2a840a7cd3c313ac9c7dada2ea78aebddd707b52419f9de4abdc2f2e4b",
-      "size_bytes": 2279
+      "sha256": "1075e3d008b0c23e1e2af1637f5862c08b17394c65092c3b297622f49a232c46",
+      "size_bytes": 2341
     },
     {
       "path": "Dockerfile",

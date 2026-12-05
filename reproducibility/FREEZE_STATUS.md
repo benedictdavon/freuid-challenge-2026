@@ -131,9 +131,9 @@ The package inputs were then committed without rewriting history. Commit
 commit `51c3595307cb1ab827c8934f5dbc77be55f786a3` added the portable LF checkout
 rule required for calibration-hash stability. The latter is the frozen
 runtime-input commit. Its `MODEL_FREEZE_MANIFEST.json` has SHA-256
-`b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db`,
+`0bc7475904147452306e6516bb0eb9d4e1dd0a0b081b1552c2904bab9fc4a039`,
 enumerates 72 files and 68 grouped references, and accounts for
-1,671,074,038 verified bytes. No tag was created and nothing was pushed.
+1,671,074,100 verified bytes. No tag was created.
 
 Docker build, exact hash-locked dependency installation, offline standard and
 read-only synthetic execution, failure paths, output confinement, repeat

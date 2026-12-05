@@ -1,0 +1,128 @@
+{
+  "allfold": null,
+  "complete_public_cohort": false,
+  "contains_competition_ids": false,
+  "contains_per_row_scores": false,
+  "device": "cuda",
+  "fold_results": [
+    {
+      "code_full_vs_frozen": {
+        "differing_rows": 7,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": false,
+        "max_absolute_difference": 1.1920928945472094e-07,
+        "mean_absolute_difference": 1.4901161221820072e-08,
+        "p50_absolute_difference": 4.85722573273506e-17,
+        "p95_absolute_difference": 7.748603817676105e-08,
+        "p99_absolute_difference": 1.1086463919912894e-07,
+        "rows": 8
+      },
+      "code_full_vs_reduced": {
+        "differing_rows": 0,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": true,
+        "max_absolute_difference": 0.0,
+        "mean_absolute_difference": 0.0,
+        "p50_absolute_difference": 0.0,
+        "p95_absolute_difference": 0.0,
+        "p99_absolute_difference": 0.0,
+        "rows": 8
+      },
+      "fold": 0,
+      "max_full_vs_frozen": {
+        "differing_rows": 6,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": false,
+        "max_absolute_difference": 1.1920928945472094e-07,
+        "mean_absolute_difference": 2.2351741802453763e-08,
+        "p50_absolute_difference": 1.8865117801247777e-17,
+        "p95_absolute_difference": 9.834766383608062e-08,
+        "p99_absolute_difference": 1.1503696433099287e-07,
+        "rows": 8
+      },
+      "max_full_vs_reduced": {
+        "differing_rows": 0,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": true,
+        "max_absolute_difference": 0.0,
+        "mean_absolute_difference": 0.0,
+        "p50_absolute_difference": 0.0,
+        "p95_absolute_difference": 0.0,
+        "p99_absolute_difference": 0.0,
+        "rows": 8
+      },
+      "passed": true,
+      "rank_exact_equal_frozen": true,
+      "rank_exact_equal_reduced": true,
+      "rank_full_vs_frozen": {
+        "differing_rows": 0,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": true,
+        "max_absolute_difference": 0.0,
+        "mean_absolute_difference": 0.0,
+        "p50_absolute_difference": 0.0,
+        "p95_absolute_difference": 0.0,
+        "p99_absolute_difference": 0.0,
+        "rows": 8
+      },
+      "rank_full_vs_reduced": {
+        "differing_rows": 0,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": true,
+        "max_absolute_difference": 0.0,
+        "mean_absolute_difference": 0.0,
+        "p50_absolute_difference": 0.0,
+        "p95_absolute_difference": 0.0,
+        "p99_absolute_difference": 0.0,
+        "rows": 8
+      },
+      "reduced_memory_sha256": "9857f4816fc98de5b05a07a84ec8c9a05f5e2f6a8c9031dbeccf1e13963225c2",
+      "rows": 8,
+      "source_memory_sha256": "f84889333f381d7eac8f01e354b490581385ebd91ba4af92ce4f38ea168791f2",
+      "source_reduced_tensor_equal": true,
+      "text_full_vs_frozen": {
+        "differing_rows": 7,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": false,
+        "max_absolute_difference": 5.960464483003441e-08,
+        "mean_absolute_difference": 7.450580635995764e-09,
+        "p50_absolute_difference": 3.3772897672923463e-17,
+        "p95_absolute_difference": 3.8743019171094304e-08,
+        "p99_absolute_difference": 5.5432319698246384e-08,
+        "rows": 8
+      },
+      "text_full_vs_reduced": {
+        "differing_rows": 0,
+        "differing_rows_above_1e_5": 0,
+        "differing_rows_above_1e_6": 0,
+        "exact_equal": true,
+        "max_absolute_difference": 0.0,
+        "mean_absolute_difference": 0.0,
+        "p50_absolute_difference": 0.0,
+        "p95_absolute_difference": 0.0,
+        "p99_absolute_difference": 0.0,
+        "rows": 8
+      },
+      "tie_statistics": {
+        "maximum_tie_size": 1,
+        "rows_in_ties": 0,
+        "tie_groups": 0
+      }
+    }
+  ],
+  "folds": [
+    0
+  ],
+  "gate": "lossless_text_code_memory_reduction_public_parity",
+  "max_rows": 8,
+  "schema_version": 1,
+  "tolerance": 1e-06,
+  "verdict": "pass"
+}

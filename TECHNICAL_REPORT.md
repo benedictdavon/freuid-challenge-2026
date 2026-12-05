@@ -4,7 +4,7 @@
 
 This repository contains training, validation, inference, audit, and submission
 tooling for FREUID Challenge 2026. It does not contain competition data,
-generated predictions, model checkpoints, or external source trees.
+derived predictions, model checkpoints, or external source trees.
 
 ## Data
 

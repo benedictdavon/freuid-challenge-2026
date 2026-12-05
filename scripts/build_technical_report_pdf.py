@@ -763,8 +763,8 @@ def build_story() -> list:
         P(
             "The model-freeze manifest pins behavior/input commit "
             "<font name='" + MONO + "'>51c3595307cb1ab827c8934f5dbc77be55f786a3</font>, records 72 files and 68 grouped "
-            "references totaling 1,671,074,038 verified bytes, and has SHA-256 "
-            "<font name='" + MONO + "'>b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db</font>.",
+            "references totaling 1,671,074,100 verified bytes, and has SHA-256 "
+            "<font name='" + MONO + "'>0bc7475904147452306e6516bb0eb9d4e1dd0a0b081b1552c2904bab9fc4a039</font>.",
             s["body"],
         )
     )

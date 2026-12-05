@@ -29,8 +29,8 @@ Its Linux/amd64 manifest digest is
 The fresh clone used checkout-safe LF normalization, explicit Git LFS object
 materialization, deep asset verification, and the manifest verifier. The
 generated runtime input manifest contains 72 files, 68 grouped references,
-1,671,074,038 verified bytes, and pins the full commit above. Its SHA-256 is
-`b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db`.
+1,671,074,100 verified bytes, and pins the full commit above. Its SHA-256 is
+`0bc7475904147452306e6516bb0eb9d4e1dd0a0b081b1552c2904bab9fc4a039`.
 
 The image reports Python 3.10.18, PyTorch 2.5.1+cpu, TorchVision 0.20.1+cpu,
 Pillow 10.4.0, NumPy 2.0.1, and pandas 2.3.2. Both runtime and test installs use

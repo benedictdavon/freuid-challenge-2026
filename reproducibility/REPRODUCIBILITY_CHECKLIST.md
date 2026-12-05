@@ -21,7 +21,7 @@ Any status other than PASS on a mandatory row blocks readiness.
 | OSI-approved source license | PASS | Root `LICENSE` is Apache License 2.0. |
 | Frozen 40-character runtime-input commit | PASS | `51c3595307cb1ab827c8934f5dbc77be55f786a3`; created without rewriting the earlier package commit. |
 | Immutable freeze tag | FAIL | No local or remote tag exists; do not create one while blockers remain. |
-| Model-freeze manifest | PASS | `MODEL_FREEZE_MANIFEST.json` pins the frozen commit; SHA-256 `b09b662d576d0080e008bfc8864c60056433e6c4f829d4874e0ee53501a846db`, 72 files, 68 grouped references, 1,671,074,038 verified bytes. |
+| Model-freeze manifest | PASS | `MODEL_FREEZE_MANIFEST.json` pins the frozen commit; SHA-256 `0bc7475904147452306e6516bb0eb9d4e1dd0a0b081b1552c2904bab9fc4a039`, 72 files, 68 grouped references, 1,671,074,100 verified bytes. |
 | Original and packaged asset hashes | PASS | `e024c_asset_manifest.json` records lineage; `assets/manifest.json` deep-verifies 16 packaged assets totaling 1,669,510,714 bytes. |
 | Required assets publicly retrievable | FAIL | Git LFS objects are local and verified, but no anonymous public distribution has been established. |
 | Asset redistribution permission | PENDING | Fine-tuned checkpoints and competition-derived genuine memories require clearance. |

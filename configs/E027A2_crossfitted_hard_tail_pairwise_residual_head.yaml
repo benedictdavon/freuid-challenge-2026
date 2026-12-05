@@ -1,0 +1,60 @@
+experiment:
+  id: E027A2_crossfitted_hard_tail_pairwise_residual_head
+  type: CROSSFITTED_HARD_MINING_METRIC_ALIGNED_FINETUNING_OOD_VALIDATION
+  seed: 42
+source:
+  experiment_id: E005d_effv2s_384_e002_safe_aug_lr1e4
+  crossfitted_oof: outputs/oof/E005d_effv2s_384_e002_safe_aug_lr1e4_oof.csv
+  frozen_backbone: true
+  frozen_classifier: true
+cache:
+  root: outputs/features/E027A_e005d_hard_tail_pairwise_residual_head
+  reuse_manifest_root: outputs/features/E027A2_crossfitted_hard_tail_pairwise_residual_head
+  feature_dim: 1280
+model:
+  input_dim: 1280
+  beta: 0.5
+training:
+  epochs: 20
+  early_stopping_patience: 4
+  batch_size: 256
+  num_workers: 0
+  amp: true
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  margin: 0.10
+  near_margin_offset: 0.50
+  lambda_rank: 0.25
+  lambda_anchor: 0.10
+  lambda_sparse: 0.01
+  hard_genuine_fraction: 0.05
+  hard_fraud_fraction: 0.10
+  pair_cap: 4096
+  pair_repeats: 8
+  sampler:
+    hard_genuine: 0.25
+    hard_fraud: 0.25
+    random_full: 0.50
+  checkpoint_primary: freuid_error_score
+  checkpoint_tiebreak: apcer_at_1pct_bpcer
+validation:
+  folds: [0, 1, 4]
+  score_direction: higher_score_means_more_fraudulent
+  baselines: [raw_e005d, e027a, e026, e024c, e017_local_anchor]
+  fold_freuid_material_tolerance: 0.001
+  max_new_false_negatives: 4
+outputs:
+  checkpoints: outputs/checkpoints/E027A2_crossfitted_hard_tail_pairwise_residual_head
+  predictions: outputs/predictions/E027A2_crossfitted_hard_tail_pairwise_residual_head
+  oof: outputs/oof/E027A2_crossfitted_hard_tail_pairwise_residual_head
+  reports: reports/E027A2_crossfitted_hard_tail_pairwise_residual_head
+  features: outputs/features/E027A2_crossfitted_hard_tail_pairwise_residual_head
+prohibitions:
+  nested_cnn_training: false
+  positive_weighting: false
+  focal_loss: false
+  public_inference: false
+  kaggle_submission: false
+  backbone_unfreezing: false
+  all_quadratic_pairs: false

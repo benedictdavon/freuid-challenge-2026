@@ -111,7 +111,7 @@ def random_stratified_split(
     if group_col is None:
         valid_positions: list[int] = []
         for _, label_frame in df.groupby(label_col, sort=True):
-            positions = label_frame.index.to_numpy()
+            positions = label_frame.index.to_numpy(copy=True)
             rng.shuffle(positions)
             n_valid = max(1, int(round(len(positions) * valid_size)))
             valid_positions.extend(positions[:n_valid].tolist())
